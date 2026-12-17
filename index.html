@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Micro Cup 2026 | Team Registration</title>
-<meta name="description" content="Register your football team for Micro Cup 2026 and track your registration.">
+<title>Micro Cup 2026 | تسجيل الفرق</title>
+<meta name="description" content="سجّل فريقك في Micro Cup 2026 وتابع حالة التسجيل.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Site color: change --base and --accent only, the rest is derived */
 :root{
@@ -25,7 +25,7 @@
   --line:color-mix(in srgb,var(--base) 18%,#fff);
   --glass:rgba(255,255,255,.06); --glass-line:rgba(255,255,255,.14); --soft:#c3d0e8;
   --red:#d7263d; --ok:#2e8b57;
-  --disp:'Barlow Condensed','Barlow',sans-serif; --text:'Barlow',system-ui,sans-serif;
+  --disp:'Cairo',system-ui,sans-serif; --text:'Cairo',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:12px}
@@ -55,7 +55,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;line-height:1.05}
 .cd-l{font:600 18px var(--text);color:var(--soft)}
 .cd-t{display:flex;gap:10px}
 .cd-t div{min-width:74px;text-align:center;background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;padding:8px 6px}
-.cd-t b{display:block;font:700 38px var(--disp);color:var(--accent);line-height:1}
+.cd-t b{display:block;font:800 38px var(--disp);color:var(--accent);line-height:1}
 .cd-t span{font-size:13px;color:var(--soft)}
 .cd.closed .cd-l{color:#ffb3bd;font-size:22px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
@@ -77,15 +77,15 @@ h2::after{content:"";display:block;width:56px;height:4px;border-radius:2px;backg
 
 /* rules */
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0;padding:0;list-style:none}
-.rules li{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:16px 18px 16px 52px;position:relative}
-.rules li::before{content:"✓";position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.rules li{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:16px 52px 16px 18px;position:relative}
+.rules li::before{content:"✓";position:absolute;right:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
 
 /* teams board */
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .tm{background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;padding:12px 16px}
 .tm b{display:block;font:700 22px var(--disp);color:#fff}
 .tm span{color:var(--soft);font-size:15px}
-.tm em{float:right;font-style:normal;font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);border-radius:99px;padding:0 10px}
+.tm em{float:left;font-style:normal;font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);border-radius:99px;padding:0 10px}
 .tm em.p{background:transparent;color:var(--soft);border:1px solid var(--glass-line)}
 .empty{border:1.5px dashed var(--glass-line);border-radius:14px;padding:26px;text-align:center;color:var(--soft)}
 
@@ -97,7 +97,7 @@ h2::after{content:"";display:block;width:56px;height:4px;border-radius:2px;backg
 .steps{display:flex;margin:0;padding:18px 26px 0;list-style:none;gap:8px}
 .steps li{flex:1;text-align:center;font-weight:600;font-size:14.5px;color:#8a97ad;position:relative;padding-top:38px}
 .steps li::before{content:attr(data-n);position:absolute;top:0;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#e4e9f2;color:#6c7a92;display:grid;place-items:center;font:700 17px var(--disp)}
-.steps li::after{content:"";position:absolute;top:14px;left:calc(50% + 20px);right:calc(-50% + 20px);height:2px;background:#e4e9f2}
+.steps li::after{content:"";position:absolute;top:14px;right:calc(50% + 20px);left:calc(-50% + 20px);height:2px;background:#e4e9f2}
 .steps li:last-child::after{display:none}
 .steps li.on{color:var(--turf)}.steps li.on::before{background:var(--turf);color:#fff}
 .steps li.done::before{background:var(--accent);color:var(--on-accent);content:"✓"}
@@ -197,112 +197,112 @@ footer a{color:var(--accent)}
 
 <header>
   <div class="cover-img">
-    <img src="cover.jpg" alt="Micro Cup 2026 by MEEG. One company, one champion. Registration is open." width="1672" height="773">
-    <a class="cover-cta" href="#register" aria-label="Register your team"></a>
+    <img src="cover.jpg" alt="Micro Cup 2026 من MEEG. شركة واحدة وبطل واحد. باب التسجيل مفتوح." width="1672" height="773">
+    <a class="cover-cta" href="#register" aria-label="سجّل فريقك"></a>
   </div>
   <div class="sr"><h1 id="hTitle">Micro Cup 2026</h1></div>
 </header>
 
 <div class="strip"><div class="wrap">
   <div class="cd" id="cd" hidden>
-    <span class="cd-l" id="cdLabel">Registration closes in</span>
-    <div class="cd-t" id="cdTiles"><div><b id="cdD">0</b><span>days</span></div><div><b id="cdH">0</b><span>hours</span></div><div><b id="cdM">0</b><span>min</span></div><div><b id="cdS">0</b><span>sec</span></div></div>
+    <span class="cd-l" id="cdLabel">التسجيل بيقفل بعد</span>
+    <div class="cd-t" id="cdTiles"><div><b id="cdD">0</b><span>يوم</span></div><div><b id="cdH">0</b><span>ساعة</span></div><div><b id="cdM">0</b><span>دقيقة</span></div><div><b id="cdS">0</b><span>ثانية</span></div></div>
   </div>
   <div class="facts" id="facts"></div>
 </div></div>
 
 <main>
   <section class="s"><div class="wrap">
-    <h2>How it works</h2>
+    <h2>التسجيل بيتم إزاي</h2>
     <div class="how" style="margin-top:22px">
-      <div><i>1</i><b>Register your team</b><p>The captain fills in the team and player details.</p></div>
-      <div><i>2</i><b>Get your code</b><p>You receive a registration code right away.</p></div>
-      <div><i>3</i><b>We confirm</b><p>The organizers review it. Track your status anytime.</p></div>
+      <div><i>1</i><b>سجّل فريقك</b><p>الكابتن بيكتب بيانات الفريق واللاعبين.</p></div>
+      <div><i>2</i><b>خد الكود</b><p>هيظهرلك كود التسجيل على طول.</p></div>
+      <div><i>3</i><b>بنأكد</b><p>المنظمين بيراجعوا الطلب. تقدر تتابع حالتك في أي وقت.</p></div>
     </div>
   </div></section>
 
   <section class="s" id="rulesSec" hidden style="padding-top:0"><div class="wrap">
-    <h2>Tournament rules</h2>
+    <h2>قواعد البطولة</h2>
     <ul class="rules" id="rules" style="margin-top:22px"></ul>
   </div></section>
 
   <section class="s" id="teamsSec" style="padding-top:0"><div class="wrap">
-    <h2>Registered teams <span id="teamsN" style="color:var(--accent)"></span></h2>
-    <p class="sub">Teams that have already joined. Names and projects only.</p>
+    <h2>الفرق المسجلة <span id="teamsN" style="color:var(--accent)"></span></h2>
+    <p class="sub">الفرق اللي سجلت لحد دلوقتي. الأسماء والمشاريع بس.</p>
     <div class="board" id="board"></div>
   </div></section>
 
   <section class="s" id="register" style="padding-top:10px"><div class="wrap">
-    <h2>Register your team</h2>
-    <p class="sub">It takes about 3 minutes. Have your teammates' national IDs ready.</p>
+    <h2>سجّل فريقك</h2>
+    <p class="sub">بياخد حوالي 3 دقايق. جهّز الأرقام القومية للاعبين.</p>
     <div class="ticket">
-      <div class="head"><h3>Team registration</h3><span id="limits"></span></div>
-      <ol class="steps" id="stepsBar"><li data-n="1" class="on">Team</li><li data-n="2">Players</li><li data-n="3">Review</li></ol>
+      <div class="head"><h3>تسجيل فريق</h3><span id="limits"></span></div>
+      <ol class="steps" id="stepsBar"><li data-n="1" class="on">الفريق</li><li data-n="2">اللاعبين</li><li data-n="3">المراجعة</li></ol>
       <form id="regForm" novalidate>
-        <p class="draft" id="draftNote" hidden>We restored your draft. <button type="button" id="draftClear">Start over</button></p>
+        <p class="draft" id="draftNote" hidden>رجّعنا البيانات اللي كنت كاتبها. <button type="button" id="draftClear">ابدأ من الأول</button></p>
 
         <div class="step on" data-step="1">
           <div class="row2">
-            <div class="field"><label for="team">Team name</label><input id="team" maxlength="40" autocomplete="off"></div>
-            <div class="field"><label for="captain">Captain's name</label><input id="captain" maxlength="60" autocomplete="name"></div>
+            <div class="field"><label for="team">اسم الفريق</label><input id="team" maxlength="40" autocomplete="off"></div>
+            <div class="field"><label for="captain">اسم الكابتن</label><input id="captain" maxlength="60" autocomplete="name"></div>
           </div>
-          <div class="field"><label for="phone">Captain's mobile</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"><p class="hint">We'll contact you on this number.</p></div>
+          <div class="field"><label for="phone">موبايل الكابتن</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"><p class="hint">هنتواصل معاك على الرقم ده.</p></div>
           <div class="row2">
-            <div class="field"><label for="capProject">Captain's project</label><select id="capProject"></select></div>
-            <div class="field"><label for="capNid">Captain's national ID</label><input id="capNid" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="14 digits"></div>
+            <div class="field"><label for="capProject">مشروع الكابتن</label><select id="capProject"></select></div>
+            <div class="field"><label for="capNid">الرقم القومي للكابتن</label><input id="capNid" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="14 رقم"></div>
           </div>
-          <div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>This tournament is for company employees, so we verify every player with their national ID. Only the organizers can see these numbers. They are never shown on this site.</span></div>
+          <div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>البطولة لموظفين الشركة بس، عشان كده بنتحقق من كل لاعب بالرقم القومي. المنظمين بس هما اللي بيشوفوا الأرقام دي، وعمرها ما بتظهر في الموقع.</span></div>
         </div>
 
         <div class="step" data-step="2">
           <p class="count" id="plCount"></p>
           <div class="players" id="players"></div>
-          <button class="btn btn-o" id="addPl" type="button">Add player</button>
+          <button class="btn btn-o" id="addPl" type="button">إضافة لاعب</button>
         </div>
 
         <div class="step review" data-step="3">
           <div id="review"></div>
           <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <label class="check"><input type="checkbox" id="agree"><span>I agree to the tournament rules, the details are correct, and I am allowed to share my teammates' details (including national IDs) for this registration.</span></label>
+          <label class="check"><input type="checkbox" id="agree"><span>أوافق على قواعد البطولة، وإن البيانات صحيحة، ومسموحلي أشارك بيانات زمايلي (بما فيها الرقم القومي) في التسجيل ده.</span></label>
         </div>
 
         <div class="msg" id="regMsg" role="status" aria-live="polite"></div>
         <div class="nav">
-          <button class="btn btn-o" id="backBtn" type="button" hidden>Back</button>
+          <button class="btn btn-o" id="backBtn" type="button" hidden>رجوع</button>
           <span></span>
-          <button class="btn btn-g" id="nextBtn" type="button">Next</button>
-          <button class="btn btn-y" id="regBtn" type="submit" hidden>Submit registration</button>
+          <button class="btn btn-g" id="nextBtn" type="button">التالي</button>
+          <button class="btn btn-y" id="regBtn" type="submit" hidden>إرسال التسجيل</button>
         </div>
       </form>
 
       <div class="done" id="done" aria-live="polite">
         <div class="pass">
-          <small>Your team is registered</small>
+          <small>تم تسجيل فريقك</small>
           <div class="team" id="dTeam"></div>
-          <small>Registration code</small>
+          <small>كود التسجيل</small>
           <div class="code" id="dCode"></div>
           <span class="st" id="dStatus"></span>
         </div>
         <div class="acts">
-          <button class="btn btn-g" id="copyBtn" type="button">Copy code</button>
-          <a class="btn btn-ol" id="shareBtn" target="_blank" rel="noopener" style="color:var(--turf);border-color:var(--turf)">Share on WhatsApp</a>
-          <button class="btn btn-o" id="againBtn" type="button">Register another team</button>
+          <button class="btn btn-g" id="copyBtn" type="button">نسخ الكود</button>
+          <a class="btn btn-ol" id="shareBtn" target="_blank" rel="noopener" style="color:var(--turf);border-color:var(--turf)">مشاركة على واتساب</a>
+          <button class="btn btn-o" id="againBtn" type="button">تسجيل فريق تاني</button>
         </div>
-        <p class="n">Keep this code. You'll need it, with the last 4 digits of the captain's mobile, to track your status below.</p>
+        <p class="n">احتفظ بالكود ده. هتحتاجه مع آخر 4 أرقام من موبايل الكابتن عشان تتابع حالتك تحت.</p>
       </div>
     </div>
   </div></section>
 
   <section class="s" id="trackSec" style="padding-top:10px"><div class="wrap">
-    <h2>Track your registration</h2>
-    <p class="sub">Enter your registration code and the last 4 digits of the captain's mobile.</p>
+    <h2>تابع تسجيلك</h2>
+    <p class="sub">اكتب كود التسجيل وآخر 4 أرقام من موبايل الكابتن.</p>
     <div class="trackbox">
       <form id="trkForm" novalidate>
         <div class="row2">
-          <div class="field"><label for="tCode">Registration code</label><input id="tCode" placeholder="KC-XXXXXX" autocomplete="off"></div>
-          <div class="field"><label for="tPhone">Last 4 digits</label><input id="tPhone" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+          <div class="field"><label for="tCode">كود التسجيل</label><input id="tCode" placeholder="KC-XXXXXX" autocomplete="off"></div>
+          <div class="field"><label for="tPhone">آخر 4 أرقام</label><input id="tPhone" inputmode="numeric" maxlength="4" autocomplete="off"></div>
         </div>
-        <button class="btn btn-g" id="tBtn" type="submit">Check status</button>
+        <button class="btn btn-g" id="tBtn" type="submit">اعرف الحالة</button>
         <div class="msg" id="tMsg" role="status" aria-live="polite"></div>
       </form>
       <div class="result" id="tRes"></div>
@@ -310,24 +310,24 @@ footer a{color:var(--accent)}
   </div></section>
 
   <section class="s" id="faqSec" style="padding-top:10px"><div class="wrap">
-    <h2>Questions</h2>
+    <h2>أسئلة شائعة</h2>
     <div class="faq" id="faq" style="margin-top:22px"></div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div class="org"><span class="org-role" id="orgRole">Tournament organizer</span><b id="orgName">Mohamed Kamal</b><a id="orgPhone" href="tel:01146204668" dir="ltr">01146204668</a>
-    <a class="wa" id="orgWa" href="https://wa.me/201146204668" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.900 11.900 0 0 0 4.600 4c1.700.7 2.400.800 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.2-.2-.5-.3z"/></svg>Chat with the organizer</a></div>
+  <div class="org"><span class="org-role" id="orgRole">منظم البطولة</span><b id="orgName">Mohamed Kamal</b><a id="orgPhone" href="tel:01146204668" dir="ltr">01146204668</a>
+    <a class="wa" id="orgWa" href="https://wa.me/201146204668" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.900 11.900 0 0 0 4.600 4c1.700.7 2.400.800 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.2-.2-.5-.3z"/></svg>كلّم المنظم على واتساب</a></div>
   <div class="foot-r"><span id="fName">Micro Cup 2026</span><span id="fContact"></span></div>
 </div></footer>
 
-<a class="btn btn-y sticky" id="sticky" href="#register">Register your team</a>
+<a class="btn btn-y sticky" id="sticky" href="#register">سجّل فريقك</a>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
 /* ===== Tournament settings: edit the values here only ===== */
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzWwV09KXr66FdrABYJZB1VPofkCiqsmUjisxIlLkG5hwMHNZasvPTmzPgAtKtrB_Fahw/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx1Qle-1q_4nNCAVls9o94M4vDK3PVcUHpQOMuEX25fPW0H2WEEm9GUNsgeXy9SbCsDdA/exec",
   NAME: "Micro Cup 2026",
   DATE: "",                     // e.g. Friday, 9 January 2026
   PLACE: "",                    // venue
@@ -339,17 +339,17 @@ const CONFIG = {
   PROJECTS: ["POC","AVP","GT","Audio","Test Mart","USL"],   // must match PROJECTS in KoraCode.gs
   MIN_PLAYERS: 5,
   MAX_PLAYERS: 10,
-  ORGANIZER: { NAME: "Mohamed Kamal", ROLE: "Tournament organizer", PHONE: "01146204668" },
+  ORGANIZER: { NAME: "Mohamed Kamal", ROLE: "منظم البطولة", PHONE: "01146204668" },
   WHATSAPP: "",
   RULES: [                      // tournament rules, one per line (leave empty to hide the section)
   ],
   FAQ: [
-    ["Can the captain also play?","Yes. Enter the captain's details first, then add them to the players list if they will play."],
-    ["Why do you need national IDs?","The tournament is for company employees only. IDs are used to verify every player and to prevent anyone from joining two teams. Only the organizers can see them."],
-    ["How many players can I register?","Between 5 and 10 players per team."],
-    ["How do I know my team is confirmed?","Use your registration code with the last 4 digits of the captain's mobile in \"Track your registration\". The status changes from Pending to Confirmed."],
-    ["What does Waitlist mean?","The maximum number of teams has been reached. Your team stays on the waitlist and is confirmed if a spot opens."],
-    ["Can one person play in two teams?","No. Each national ID can appear in one team only."]
+    ["الكابتن ممكن يلعب؟","أيوه. اكتب بيانات الكابتن الأول، وبعدين ضيفه في قائمة اللاعبين لو هيلعب."],
+    ["ليه محتاجين الرقم القومي؟","البطولة لموظفين الشركة بس. الرقم بنستخدمه عشان نتأكد من كل لاعب ومنع أي حد يلعب في فريقين. المنظمين بس هما اللي بيشوفوه."],
+    ["أسجل كام لاعب؟","من 5 لـ 10 لاعبين في الفريق."],
+    ["أعرف منين إن فريقي اتأكد؟","استخدم كود التسجيل مع آخر 4 أرقام من موبايل الكابتن في قسم \"تابع تسجيلك\". الحالة بتتغير من قيد المراجعة لمؤكد."],
+    ["يعني إيه قائمة انتظار؟","يعني العدد الأقصى للفرق اكتمل. فريقك بيفضل في الانتظار ويتأكد لو فضي مكان."],
+    ["لاعب يلعب في فريقين؟","لأ. كل رقم قومي ينفع في فريق واحد بس."]
   ]
 };
 
@@ -377,15 +377,15 @@ const maskNid=s=>"••••••••••"+s.slice(-4);
 
 /* ---- static content from CONFIG ---- */
 (function(){
-  document.title=CONFIG.NAME+" | Team Registration";$("fName").textContent=CONFIG.NAME;
-  const f=[["Date",CONFIG.DATE],["Venue",CONFIG.PLACE],["Team fee",CONFIG.FEE],["Teams",CONFIG.MAX_TEAMS+" teams"]];
-  if(CONFIG.PRIZE)f.push(["Prize",CONFIG.PRIZE]);
-  $("facts").innerHTML=f.map(x=>`<div class="fact"><span>${x[0]}</span><b>${esc(x[1]||"To be announced")}</b></div>`).join("");
+  document.title=CONFIG.NAME+" | تسجيل الفرق";$("fName").textContent=CONFIG.NAME;
+  const f=[["الموعد",CONFIG.DATE],["المكان",CONFIG.PLACE],["رسوم الفريق",CONFIG.FEE],["عدد الفرق",CONFIG.MAX_TEAMS+" فريق"]];
+  if(CONFIG.PRIZE)f.push(["الجايزة",CONFIG.PRIZE]);
+  $("facts").innerHTML=f.map(x=>`<div class="fact"><span>${x[0]}</span><b>${esc(x[1]||"هيتحدد قريب")}</b></div>`).join("");
   if(CONFIG.RULES.length){$("rulesSec").hidden=false;$("rules").innerHTML=CONFIG.RULES.map(r=>`<li>${esc(r)}</li>`).join("")}
-  $("limits").textContent=`${CONFIG.MIN_PLAYERS} to ${CONFIG.MAX_PLAYERS} players`;
+  $("limits").textContent=`من ${CONFIG.MIN_PLAYERS} لـ ${CONFIG.MAX_PLAYERS} لاعبين`;
   $("faq").innerHTML=CONFIG.FAQ.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("");
   if(CONFIG.ORGANIZER){const o=CONFIG.ORGANIZER;$("orgRole").textContent=o.ROLE;$("orgName").textContent=o.NAME;$("orgPhone").textContent=o.PHONE;$("orgPhone").href="tel:"+o.PHONE.replace(/\s/g,"");$("orgWa").href="https://wa.me/"+o.PHONE.replace(/\D/g,"").replace(/^0/,"20")}
-  if(CONFIG.WHATSAPP)$("fContact").innerHTML=`Questions? <a href="https://wa.me/${esc(CONFIG.WHATSAPP)}" target="_blank" rel="noopener">WhatsApp us</a>`;
+  if(CONFIG.WHATSAPP)$("fContact").innerHTML=`عندك سؤال؟ <a href="https://wa.me/${esc(CONFIG.WHATSAPP)}" target="_blank" rel="noopener">كلمنا على واتساب</a>`;
 })();
 
 /* ---- countdown + closing ---- */
@@ -396,9 +396,9 @@ let CLOSED=false;
   const box=$("cd");box.hidden=false;
   function tick(){
     const now=Date.now();let target=null,label="";
-    if(dl&&now<dl){target=dl;label="Registration closes in"}
-    else if(dl&&now>=dl){CLOSED=true;if(st&&now<st){target=st;label="Registration is closed. Tournament starts in"}else{box.className="cd closed";$("cdLabel").textContent="Registration is closed";$("cdTiles").hidden=true;lock();return false}}
-    else if(st&&now<st){target=st;label="Tournament starts in"}
+    if(dl&&now<dl){target=dl;label="التسجيل بيقفل بعد"}
+    else if(dl&&now>=dl){CLOSED=true;if(st&&now<st){target=st;label="التسجيل اتقفل. البطولة بتبدأ بعد"}else{box.className="cd closed";$("cdLabel").textContent="التسجيل اتقفل";$("cdTiles").hidden=true;lock();return false}}
+    else if(st&&now<st){target=st;label="البطولة بتبدأ بعد"}
     else{box.hidden=true;return false}
     const s=Math.max(0,Math.floor((target-now)/1000));
     $("cdLabel").textContent=label;
@@ -406,7 +406,7 @@ let CLOSED=false;
     if(CLOSED)lock();
     return true;
   }
-  function lock(){const b=$("nextBtn");if(b){b.disabled=true;b.textContent="Registration closed"}$("sticky").hidden=true}
+  function lock(){const b=$("nextBtn");if(b){b.disabled=true;b.textContent="التسجيل مقفول"}$("sticky").hidden=true}
   if(tick()!==false)setInterval(tick,1000);
 })();
 
@@ -414,28 +414,28 @@ let CLOSED=false;
 if(CONFIG.APPS_SCRIPT_URL)fetch(CONFIG.APPS_SCRIPT_URL+"?teams=1").then(r=>r.json()).then(j=>{
   if(!j||!j.ok)return;const L=j.teams||[];
   $("teamsN").textContent=L.length?`(${L.length}/${CONFIG.MAX_TEAMS})`:"";
-  $("board").innerHTML=L.length?L.map(t=>`<div class="tm"><em class="${t.status==="Confirmed"?"":"p"}">${esc(t.status)}</em><b>${esc(t.team)}</b><span>${esc(t.project)} · ${+t.players} players</span></div>`).join(""):'<div class="empty" style="grid-column:1/-1">No teams yet. Be the first to register.</div>';
+  $("board").innerHTML=L.length?L.map(t=>`<div class="tm"><em class="${t.status==="Confirmed"?"":"p"}">${t.status==="Confirmed"?"مؤكد":"قيد المراجعة"}</em><b>${esc(t.team)}</b><span>${esc(t.project)} · ${+t.players} لاعبين</span></div>`).join(""):'<div class="empty" style="grid-column:1/-1">مفيش فرق لسه. كن أول فريق يسجل.</div>';
 }).catch(()=>{$("board").innerHTML=""});
 
 /* ---- wizard ---- */
 const projOpts=first=>`<option value="">${first}</option>`+CONFIG.PROJECTS.map(p=>`<option>${esc(p)}</option>`).join("");
-$("capProject").innerHTML=projOpts("Select project");
+$("capProject").innerHTML=projOpts("اختار المشروع");
 function plRow(v){
   v=v||{};const d=document.createElement("div");d.className="pl";
-  d.innerHTML=`<div class="top"><i></i><button type="button" aria-label="Remove player">Remove</button></div>
-  <div class="c-name"><label>Player name</label><input data-f="name" maxlength="50" autocomplete="off"></div>
-  <div class="c-proj"><label>Project</label><select data-f="project">${projOpts("Select")}</select></div>
-  <div class="c-num"><label>Shirt no.</label><input data-f="num" inputmode="numeric" maxlength="2" autocomplete="off"></div>
-  <div class="c-nid"><label>National ID</label><input data-f="nid" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="14 digits"></div>`;
+  d.innerHTML=`<div class="top"><i></i><button type="button" aria-label="حذف اللاعب">حذف</button></div>
+  <div class="c-name"><label>اسم اللاعب</label><input data-f="name" maxlength="50" autocomplete="off"></div>
+  <div class="c-proj"><label>المشروع</label><select data-f="project">${projOpts("اختار")}</select></div>
+  <div class="c-num"><label>رقم التيشيرت</label><input data-f="num" inputmode="numeric" maxlength="2" autocomplete="off"></div>
+  <div class="c-nid"><label>الرقم القومي</label><input data-f="nid" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="14 رقم"></div>`;
   ["name","project","num"].forEach(k=>{if(v[k])d.querySelector(`[data-f=${k}]`).value=v[k]});
   return d;
 }
 function plRender(){
   const rows=[...$("players").children];
-  rows.forEach((r,k)=>{r.querySelector(".top i").textContent="Player "+(k+1);r.querySelector(".top button").hidden=rows.length<=CONFIG.MIN_PLAYERS});
+  rows.forEach((r,k)=>{r.querySelector(".top i").textContent="لاعب "+(k+1);r.querySelector(".top button").hidden=rows.length<=CONFIG.MIN_PLAYERS});
   $("addPl").hidden=rows.length>=CONFIG.MAX_PLAYERS;
   const filled=rows.filter(r=>r.querySelector("[data-f=name]").value.trim()).length;
-  $("plCount").textContent=`${filled} of ${rows.length} players filled in (${CONFIG.MIN_PLAYERS} to ${CONFIG.MAX_PLAYERS} allowed)`;
+  $("plCount").textContent=`${filled} من ${rows.length} لاعبين اتكتبوا (المسموح من ${CONFIG.MIN_PLAYERS} لـ ${CONFIG.MAX_PLAYERS})`;
 }
 $("addPl").addEventListener("click",()=>{$("players").appendChild(plRow());plRender();$("players").lastElementChild.querySelector("input").focus();saveDraft()});
 $("players").addEventListener("click",e=>{const b=e.target.closest(".top button");if(!b)return;if($("players").children.length>CONFIG.MIN_PLAYERS){b.closest(".pl").remove();plRender();saveDraft()}});
@@ -471,11 +471,11 @@ function go(n){
 function readTeam(){
   const team=$("team").value.trim(),captain=$("captain").value.trim(),phone=latin($("phone").value).replace(/\D/g,"");
   const capProject=$("capProject").value,capNid=latin($("capNid").value).replace(/\D/g,"");
-  if(team.length<3)return{err:"Enter the team name (at least 3 characters)."};
-  if(captain.length<3)return{err:"Enter the captain's name."};
-  if(!/^01[0125]\d{8}$/.test(phone))return{err:"Enter a valid Egyptian mobile number: 11 digits starting with 01."};
-  if(!capProject)return{err:"Select the captain's project."};
-  if(!validNid(capNid))return{err:"The captain's national ID is not valid. It must be 14 digits."};
+  if(team.length<3)return{err:"اكتب اسم الفريق (3 حروف على الأقل)."};
+  if(captain.length<3)return{err:"اكتب اسم الكابتن."};
+  if(!/^01[0125]\d{8}$/.test(phone))return{err:"اكتب رقم موبايل مصري صحيح: 11 رقم بيبدأ بـ 01."};
+  if(!capProject)return{err:"اختار مشروع الكابتن."};
+  if(!validNid(capNid))return{err:"الرقم القومي للكابتن مش صحيح. لازم يكون 14 رقم."};
   return{data:{team,captain,phone,captainProject:capProject,captainNid:capNid}};
 }
 function readPlayers(){
@@ -484,21 +484,21 @@ function readPlayers(){
     const g=f=>r.querySelector(`[data-f=${f}]`).value.trim();
     const name=g("name"),num=latin(g("num")).replace(/\D/g,""),project=g("project"),nid=latin(g("nid")).replace(/\D/g,"");
     if(!name&&!num&&!nid&&!project)continue;
-    if(name.length<3)return{err:"Enter each player's full name."};
-    if(!project)return{err:`Select a project for "${esc(name)}".`};
-    if(!validNid(nid))return{err:`The national ID for "${esc(name)}" is not valid. It must be 14 digits.`};
-    if(!num||+num<1||+num>99)return{err:`Shirt number for "${esc(name)}" must be between 1 and 99.`};
-    if(nums.has(num))return{err:`Shirt number ${esc(num)} is used twice.`};
-    if(nids.has(nid))return{err:`A national ID is entered twice (${esc(name)}).`};
+    if(name.length<3)return{err:"اكتب الاسم الكامل لكل لاعب."};
+    if(!project)return{err:`اختار مشروع اللاعب "${esc(name)}".`};
+    if(!validNid(nid))return{err:`الرقم القومي للاعب "${esc(name)}" مش صحيح. لازم يكون 14 رقم.`};
+    if(!num||+num<1||+num>99)return{err:`رقم تيشيرت "${esc(name)}" لازم يكون من 1 لـ 99.`};
+    if(nums.has(num))return{err:`رقم التيشيرت ${esc(num)} متكرر.`};
+    if(nids.has(nid))return{err:`رقم قومي متكرر (${esc(name)}).`};
     nums.add(num);nids.add(nid);players.push({name,num,project,nid});
   }
-  if(players.length<CONFIG.MIN_PLAYERS)return{err:`Register at least ${CONFIG.MIN_PLAYERS} players.`};
+  if(players.length<CONFIG.MIN_PLAYERS)return{err:`لازم تسجل ${CONFIG.MIN_PLAYERS} لاعبين على الأقل.`};
   return{players};
 }
 function renderReview(){
   const t=readTeam().data,p=readPlayers().players;if(!t||!p)return;
-  $("review").innerHTML=`<dl><dt>Team</dt><dd>${esc(t.team)}</dd><dt>Captain</dt><dd>${esc(t.captain)} · ${esc(t.captainProject)}</dd><dt>Captain's ID</dt><dd class="mono">${maskNid(t.captainNid)}</dd><dt>Mobile</dt><dd dir="ltr" style="text-align:start">${esc(t.phone)}</dd></dl>
-  <table><thead><tr><th>#</th><th>Player</th><th>Project</th><th>Shirt</th><th>National ID</th></tr></thead><tbody>${p.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.project)}</td><td>${esc(x.num)}</td><td class="mono">${maskNid(x.nid)}</td></tr>`).join("")}</tbody></table>`;
+  $("review").innerHTML=`<dl><dt>الفريق</dt><dd>${esc(t.team)}</dd><dt>الكابتن</dt><dd>${esc(t.captain)} · ${esc(t.captainProject)}</dd><dt>رقم الكابتن القومي</dt><dd class="mono">${maskNid(t.captainNid)}</dd><dt>الموبايل</dt><dd dir="ltr" style="text-align:start">${esc(t.phone)}</dd></dl>
+  <table><thead><tr><th>#</th><th>اللاعب</th><th>المشروع</th><th>التيشيرت</th><th>الرقم القومي</th></tr></thead><tbody>${p.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.project)}</td><td>${esc(x.num)}</td><td class="mono">${maskNid(x.nid)}</td></tr>`).join("")}</tbody></table>`;
 }
 $("nextBtn").addEventListener("click",()=>{
   if(CLOSED)return;
@@ -512,15 +512,15 @@ $("regForm").addEventListener("submit",async e=>{
   const m=$("regMsg"),b=$("regBtn"),t=readTeam(),p=readPlayers();
   if(t.err){go(1);return show($("regMsg"),"err",t.err)}
   if(p.err){go(2);return show($("regMsg"),"err",p.err)}
-  if(!$("agree").checked)return show(m,"err","Please agree to the rules first.");
-  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","Registration is not open yet. Please try again later.");
-  b.disabled=true;show(m,"ok","Sending...");
+  if(!$("agree").checked)return show(m,"err","وافق على القواعد الأول.");
+  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","التسجيل لسه مفتوحش. جرب تاني بعدين.");
+  b.disabled=true;show(m,"ok","جاري الإرسال...");
   try{
     const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"register",data:Object.assign({},t.data,{players:p.players,website:$("site").value})})});
     const j=await r.json();
     if(j.ok)success(j,t.data);
-    else show(m,"err",esc(j.error||"Something went wrong. Please try again."));
-  }catch(x){show(m,"err","We couldn't send your registration. Check your connection and try again.")}
+    else show(m,"err",esc(j.error||"حصلت مشكلة. جرب تاني."));
+  }catch(x){show(m,"err","معرفناش نبعت التسجيل. اتأكد من النت وجرب تاني.")}
   b.disabled=false;
 });
 
@@ -528,8 +528,8 @@ function success(j,t){
   try{localStorage.removeItem(DK)}catch(e){}
   const wl=j.status==="Waitlist";
   $("dTeam").textContent=t.team;$("dCode").textContent=j.id;
-  const s=$("dStatus");s.textContent=wl?"Waitlist":"Pending review";s.className="st"+(wl?" wl":"");
-  const msg=`${t.team} is registered for ${CONFIG.NAME}. Our registration code: ${j.id}`;
+  const s=$("dStatus");s.textContent=wl?"قائمة انتظار":"قيد المراجعة";s.className="st"+(wl?" wl":"");
+  const msg=`فريق ${t.team} اتسجل في ${CONFIG.NAME}. كود التسجيل: ${j.id}`;
   $("shareBtn").href="https://wa.me/?text="+encodeURIComponent(msg);
   $("regForm").hidden=true;$("stepsBar").hidden=true;$("done").classList.add("on");
   $("done").scrollIntoView({behavior:calm?"auto":"smooth",block:"center"});
@@ -538,7 +538,7 @@ function success(j,t){
 $("copyBtn").addEventListener("click",async()=>{
   const c=$("dCode").textContent;
   try{await navigator.clipboard.writeText(c)}catch(e){const i=document.createElement("input");i.value=c;document.body.appendChild(i);i.select();document.execCommand("copy");i.remove()}
-  $("copyBtn").textContent="Copied";setTimeout(()=>$("copyBtn").textContent="Copy code",2000);
+  $("copyBtn").textContent="اتنسخ";setTimeout(()=>$("copyBtn").textContent="نسخ الكود",2000);
 });
 $("againBtn").addEventListener("click",()=>{
   $("done").classList.remove("on");$("regForm").hidden=false;$("stepsBar").hidden=false;$("regForm").reset();
@@ -562,18 +562,18 @@ function confetti(){
 $("trkForm").addEventListener("submit",async e=>{
   e.preventDefault();const m=$("tMsg"),res=$("tRes");res.className="result";
   const id=$("tCode").value.trim().toUpperCase(),p=latin($("tPhone").value).replace(/\D/g,"");
-  if(!/^KC-[A-Z0-9]{6}$/.test(id))return show(m,"err","The code looks like KC-XXXXXX.");
-  if(p.length!==4)return show(m,"err","Enter the last 4 digits of the mobile number.");
-  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","Tracking is not available yet.");
+  if(!/^KC-[A-Z0-9]{6}$/.test(id))return show(m,"err","الكود شكله KC-XXXXXX.");
+  if(p.length!==4)return show(m,"err","اكتب آخر 4 أرقام من الموبايل.");
+  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","المتابعة مش متاحة لسه.");
   $("tBtn").disabled=true;m.className="msg";
   try{
     const r=await fetch(CONFIG.APPS_SCRIPT_URL+"?track="+encodeURIComponent(id)+"&p="+p);const j=await r.json();
-    if(!j.ok)show(m,"err",esc(j.error||"No registration found with these details."));
+    if(!j.ok)show(m,"err",esc(j.error||"مفيش تسجيل بالبيانات دي."));
     else{
       const c=j.status==="Confirmed"?"st-ok":(j.status==="Rejected"?"st-bad":"st-wait");
-      res.innerHTML=`<p class="rst ${c}">${esc(j.status)}</p><div>Team: <b>${esc(j.team)}</b></div>${j.note?`<p style="margin:8px 0 0">${esc(j.note)}</p>`:""}`;res.className="result show";
+      res.innerHTML=`<p class="rst ${c}">${({Confirmed:"مؤكد",Pending:"قيد المراجعة",Waitlist:"قائمة انتظار",Rejected:"مرفوض"})[j.status]||esc(j.status)}</p><div>الفريق: <b>${esc(j.team)}</b></div>${j.note?`<p style="margin:8px 0 0">${esc(j.note)}</p>`:""}`;res.className="result show";
     }
-  }catch(x){show(m,"err","We couldn't reach the server. Please try again.")}
+  }catch(x){show(m,"err","معرفناش نوصل للسيرفر. جرب تاني.")}
   $("tBtn").disabled=false;
 });
 
