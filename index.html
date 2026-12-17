@@ -1,196 +1,590 @@
-/**
- * Micro Cup 2026 — team registration (Google Apps Script)
- * Setup: create a new Google Sheet > Extensions > Apps Script > paste this > Deploy > Web app
- * (Execute as: Me, Who has access: Anyone). To update later: Manage deployments > pencil > New version.
- * IMPORTANT: this sheet holds national IDs. Keep it private (share it only with the organizers).
- */
-const MAX_TEAMS = 16;        // must match CONFIG.MAX_TEAMS on the site
-const MIN_PLAYERS = 5;
-const MAX_PLAYERS = 10;
-const DAILY_LIMIT_PER_PHONE = 3;
-const REG_DEADLINE = '';     // registration closes, Cairo time, e.g. '2026-01-05 23:59' (empty = no deadline). Must match CONFIG.REG_DEADLINE on the site
-const NOTIFY_EMAIL = '';     // leave empty to notify the account that owns this script; or put another email
-const PROJECTS = ['POC', 'AVP', 'GT', 'Audio', 'Test Mart', 'USL'];   // must match CONFIG.PROJECTS
-const TEAMS = 'Teams', PLAYERS = 'Players';
-const STATUSES = ['Pending', 'Confirmed', 'Waitlist', 'Rejected'];
-const GOV = ['01','02','03','04','11','12','13','14','15','16','17','18','19','21','22','23','24','25','26','27','28','29','31','32','33','34','35','88'];
-
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function safe_(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
-function clean_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
-function norm_(s) { return String(s).toLowerCase().replace(/[\sـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); }
-function digits_(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
-
-/** Egyptian national ID: 14 digits, century 2/3, valid birth date, known governorate code */
-function validNid_(s) {
-  if (!/^[23]\d{13}$/.test(s)) return false;
-  const y = (s[0] === '2' ? 1900 : 2000) + Number(s.slice(1, 3)), m = Number(s.slice(3, 5)), d = Number(s.slice(5, 7));
-  const dt = new Date(y, m - 1, d);
-  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d || dt > new Date()) return false;
-  return GOV.indexOf(s.slice(7, 9)) >= 0;
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Micro Cup 2026 | Team Registration</title>
+<meta name="description" content="Register your football team for Micro Cup 2026 and track your registration.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Site color: change --base and --accent only, the rest is derived */
+:root{
+  --base:#06185a; --accent:#00e5b8; --on-accent:#041238;
+  --turf:var(--base);
+  --turf-2:color-mix(in srgb,var(--base),#fff 9%);
+  --turf-3:color-mix(in srgb,var(--base),#fff 30%);
+  --deep:color-mix(in srgb,var(--base),#000 35%);
+  --chalk:color-mix(in srgb,var(--base) 5%,#fff);
+  --ink:color-mix(in srgb,var(--base),#000 70%);
+  --muted:color-mix(in srgb,var(--base) 55%,#5a5a5a);
+  --line:color-mix(in srgb,var(--base) 18%,#fff);
+  --glass:rgba(255,255,255,.06); --glass-line:rgba(255,255,255,.14); --soft:#c3d0e8;
+  --red:#d7263d; --ok:#2e8b57;
+  --disp:'Barlow Condensed','Barlow',sans-serif; --text:'Barlow',system-ui,sans-serif;
 }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;color:#eaf0fb;font-family:var(--text);font-size:17px;line-height:1.6;overflow-x:hidden;
+  background:radial-gradient(900px 500px at 85% 8%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),radial-gradient(800px 600px at 5% 40%,color-mix(in srgb,var(--turf-3) 40%,transparent),transparent 70%),var(--deep)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1040px,100% - 32px);margin-inline:auto}
+h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;line-height:1.05}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 28px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-y{background:var(--accent);color:var(--on-accent)}.btn-y:hover{filter:brightness(1.08)}
+.btn-g{background:var(--turf);color:#fff}.btn-g:hover{background:var(--turf-2)}
+.btn-o{background:transparent;border:2px solid var(--turf);color:var(--turf);padding:9px 20px}
+.btn-ol{background:transparent;border:2px solid var(--accent);color:var(--accent);padding:9px 20px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-function sheet_(name, headers) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    return { sh: sh, fresh: true };
+/* cover */
+.cover-img{position:relative;max-width:1672px;margin-inline:auto;line-height:0}
+.cover-img img{width:100%;height:auto;display:block}
+.cover-cta{position:absolute;left:35.9%;width:28.2%;top:82.3%;height:10.4%;border-radius:999px}
+.cover-cta:focus-visible{outline:4px solid #fff;outline-offset:2px}
+
+/* countdown + facts */
+.strip{padding-block:26px}
+.cd{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.cd[hidden]{display:none}
+.cd-l{font:600 18px var(--text);color:var(--soft)}
+.cd-t{display:flex;gap:10px}
+.cd-t div{min-width:74px;text-align:center;background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;padding:8px 6px}
+.cd-t b{display:block;font:700 38px var(--disp);color:var(--accent);line-height:1}
+.cd-t span{font-size:13px;color:var(--soft)}
+.cd.closed .cd-l{color:#ffb3bd;font-size:22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.fact{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:16px 18px}
+.fact span{display:block;color:var(--soft);font-size:14.5px}
+.fact b{font:700 27px var(--disp);color:#fff;letter-spacing:.01em}
+
+section.s{padding-block:54px}
+h2{font-size:clamp(36px,5vw,52px);color:#fff;margin-bottom:8px}
+h2::after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:var(--accent);margin-top:10px}
+.sub{color:var(--soft);margin:12px 0 26px;max-width:58ch}
+
+/* how it works */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.how div{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:20px}
+.how i{font:700 44px var(--disp);color:var(--accent);font-style:normal;line-height:1}
+.how b{display:block;font:700 24px var(--disp);margin:6px 0 4px;color:#fff}
+.how p{margin:0;color:var(--soft);font-size:16px}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:16px 18px 16px 52px;position:relative}
+.rules li::before{content:"✓";position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+
+/* teams board */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tm{background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;padding:12px 16px}
+.tm b{display:block;font:700 22px var(--disp);color:#fff}
+.tm span{color:var(--soft);font-size:15px}
+.tm em{float:right;font-style:normal;font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);border-radius:99px;padding:0 10px}
+.tm em.p{background:transparent;color:var(--soft);border:1px solid var(--glass-line)}
+.empty{border:1.5px dashed var(--glass-line);border-radius:14px;padding:26px;text-align:center;color:var(--soft)}
+
+/* wizard */
+.ticket{background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ticket .head{background:linear-gradient(90deg,var(--turf-2),var(--turf));color:#fff;padding:16px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ticket .head h3{font-size:30px}
+.ticket .head span{color:#c9d6ea;font-size:15px}
+.steps{display:flex;margin:0;padding:18px 26px 0;list-style:none;gap:8px}
+.steps li{flex:1;text-align:center;font-weight:600;font-size:14.5px;color:#8a97ad;position:relative;padding-top:38px}
+.steps li::before{content:attr(data-n);position:absolute;top:0;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#e4e9f2;color:#6c7a92;display:grid;place-items:center;font:700 17px var(--disp)}
+.steps li::after{content:"";position:absolute;top:14px;left:calc(50% + 20px);right:calc(-50% + 20px);height:2px;background:#e4e9f2}
+.steps li:last-child::after{display:none}
+.steps li.on{color:var(--turf)}.steps li.on::before{background:var(--turf);color:#fff}
+.steps li.done::before{background:var(--accent);color:var(--on-accent);content:"✓"}
+.steps li.done::after{background:var(--accent)}
+.ticket form{padding:22px 26px 26px}
+.step{display:none}.step.on{display:block}
+.steps[hidden],.ticket form[hidden]{display:none}
+.field{margin-bottom:18px}
+label{display:block;font-weight:600;margin-bottom:6px;font-size:16px}
+input,select{width:100%;font:inherit;color:var(--ink);background:#fbfcfe;border:1.5px solid #a9b6c9;border-radius:8px;padding:11px 13px}
+input:focus,select:focus{outline:3px solid color-mix(in srgb,var(--accent) 45%,#fff);border-color:var(--turf-3)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hint{font-size:14px;color:#5d6b82;margin:5px 0 0}
+.lock{display:flex;gap:10px;align-items:flex-start;background:#eef6f3;border:1px solid #cfe6dd;border-radius:10px;padding:12px 14px;font-size:15px;color:#25473b;margin:4px 0 6px}
+.lock svg{flex:none;margin-top:3px}
+.players{display:grid;gap:10px;margin-bottom:12px}
+.pl{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfcfe;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 12px;align-items:end}
+.pl .top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.pl .top i{font:700 22px var(--disp);color:var(--turf-3);font-style:normal}
+.pl .top button{border:1.5px solid #cfa9ae;background:#fff;color:var(--red);border-radius:8px;height:34px;padding:0 12px;cursor:pointer;font:inherit;font-size:14px}
+.pl .top button[hidden]{display:none}
+.pl .c-name,.pl .c-nid{grid-column:span 2}
+.pl label{font-size:13.5px;font-weight:500;color:#5d6b82;margin-bottom:3px}
+.count{font-weight:600;color:var(--turf);margin:0 0 10px}
+.review dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:0 0 16px}
+.review dt{color:#5d6b82}.review dd{margin:0;font-weight:600}
+.review table{width:100%;border-collapse:collapse;font-size:15.5px;margin-bottom:18px}
+.review th{text-align:start;color:#5d6b82;font-weight:500;border-bottom:1.5px solid var(--line);padding:6px 8px}
+.review td{border-bottom:1px solid var(--line);padding:7px 8px}
+.review .mono{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px;font-weight:400}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:var(--turf)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.nav .btn[hidden]{display:none}
+.hp{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.msg{margin-top:16px;border-radius:8px;padding:14px 16px;display:none}
+.msg.show{display:block}
+.msg.ok{background:#e6f1ea;border-inline-start:5px solid var(--ok)}
+.msg.err{background:#fde8ea;border-inline-start:5px solid var(--red)}
+.draft{font-size:14px;color:#5d6b82;margin:0 0 14px}
+.draft button{background:none;border:0;color:var(--turf);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+
+/* success ticket */
+.done{display:none;padding:26px}
+.done.on{display:block}
+.pass{border:2px dashed var(--turf-3);border-radius:16px;padding:22px;text-align:center;background:linear-gradient(180deg,#fff,#f1f6fb)}
+.pass small{display:block;color:#5d6b82;font-size:15px}
+.pass .team{font:700 34px var(--disp);color:var(--turf);margin:2px 0 10px}
+.pass .code{font:700 52px var(--disp);letter-spacing:4px;color:var(--turf);line-height:1}
+.pass .st{display:inline-block;margin-top:10px;border-radius:99px;padding:2px 16px;font-weight:600;background:#fff3d6;color:#7a5200}
+.pass .st.wl{background:#e8ecf4;color:#33415c}
+.done .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.done p.n{text-align:center;color:#5d6b82;margin:14px 0 0;font-size:15.5px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* track */
+.trackbox{background:#fff;color:var(--ink);border-radius:18px;padding:24px 26px;max-width:620px}
+.result{margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:none}
+.result.show{display:block}
+.rst{font:700 32px var(--disp);margin:0 0 2px}
+.st-ok{color:var(--ok)}.st-wait{color:#9a6b00}.st-bad{color:var(--red)}
+
+/* faq */
+.faq details{background:var(--glass);border:1px solid var(--glass-line);border-radius:12px;margin-bottom:10px}
+.faq summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0;padding:0 18px 16px;color:var(--soft)}
+
+footer{background:var(--deep);border-top:1px solid var(--glass-line);color:#c3d0e4;padding-block:28px;font-size:15px;margin-top:20px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--accent)}
+.org{display:flex;flex-direction:column}.org b{font:700 24px var(--disp);color:#fff}.org-role{font-size:14px;color:#9fb3d3}
+.wa{display:inline-flex;align-items:center;gap:8px;margin-top:10px;border:1.5px solid var(--accent);color:var(--accent);border-radius:99px;padding:5px 16px;text-decoration:none;font-weight:600;font-size:15px;align-self:flex-start}
+.wa:hover{background:var(--accent);color:var(--on-accent)}
+.foot-r{display:flex;flex-direction:column;gap:2px;text-align:end}
+
+.sticky{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;box-shadow:0 8px 28px rgba(0,0,0,.45);display:none}
+@media (max-width:700px){.sticky.show{display:inline-block}}
+@media (max-width:700px){
+  .how{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  .ticket form,.done{padding:18px}
+  .steps{padding:16px 18px 0}
+  .pl{grid-template-columns:1fr 1fr}
+  .pl .c-name,.pl .c-nid{grid-column:1/-1}
+  .cd-t div{min-width:62px}.cd-t b{font-size:32px}
+  .trackbox{padding:18px}
+  .pass .code{font-size:40px}
+  body{padding-bottom:70px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="cover-img">
+    <img src="cover.jpg" alt="Micro Cup 2026 by MEEG. One company, one champion. Registration is open." width="1672" height="773">
+    <a class="cover-cta" href="#register" aria-label="Register your team"></a>
+  </div>
+  <div class="sr"><h1 id="hTitle">Micro Cup 2026</h1></div>
+</header>
+
+<div class="strip"><div class="wrap">
+  <div class="cd" id="cd" hidden>
+    <span class="cd-l" id="cdLabel">Registration closes in</span>
+    <div class="cd-t" id="cdTiles"><div><b id="cdD">0</b><span>days</span></div><div><b id="cdH">0</b><span>hours</span></div><div><b id="cdM">0</b><span>min</span></div><div><b id="cdS">0</b><span>sec</span></div></div>
+  </div>
+  <div class="facts" id="facts"></div>
+</div></div>
+
+<main>
+  <section class="s"><div class="wrap">
+    <h2>How it works</h2>
+    <div class="how" style="margin-top:22px">
+      <div><i>1</i><b>Register your team</b><p>The captain fills in the team and player details.</p></div>
+      <div><i>2</i><b>Get your code</b><p>You receive a registration code right away.</p></div>
+      <div><i>3</i><b>We confirm</b><p>The organizers review it. Track your status anytime.</p></div>
+    </div>
+  </div></section>
+
+  <section class="s" id="rulesSec" hidden style="padding-top:0"><div class="wrap">
+    <h2>Tournament rules</h2>
+    <ul class="rules" id="rules" style="margin-top:22px"></ul>
+  </div></section>
+
+  <section class="s" id="teamsSec" style="padding-top:0"><div class="wrap">
+    <h2>Registered teams <span id="teamsN" style="color:var(--accent)"></span></h2>
+    <p class="sub">Teams that have already joined. Names and projects only.</p>
+    <div class="board" id="board"></div>
+  </div></section>
+
+  <section class="s" id="register" style="padding-top:10px"><div class="wrap">
+    <h2>Register your team</h2>
+    <p class="sub">It takes about 3 minutes. Have your teammates' national IDs ready.</p>
+    <div class="ticket">
+      <div class="head"><h3>Team registration</h3><span id="limits"></span></div>
+      <ol class="steps" id="stepsBar"><li data-n="1" class="on">Team</li><li data-n="2">Players</li><li data-n="3">Review</li></ol>
+      <form id="regForm" novalidate>
+        <p class="draft" id="draftNote" hidden>We restored your draft. <button type="button" id="draftClear">Start over</button></p>
+
+        <div class="step on" data-step="1">
+          <div class="row2">
+            <div class="field"><label for="team">Team name</label><input id="team" maxlength="40" autocomplete="off"></div>
+            <div class="field"><label for="captain">Captain's name</label><input id="captain" maxlength="60" autocomplete="name"></div>
+          </div>
+          <div class="field"><label for="phone">Captain's mobile</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"><p class="hint">We'll contact you on this number.</p></div>
+          <div class="row2">
+            <div class="field"><label for="capProject">Captain's project</label><select id="capProject"></select></div>
+            <div class="field"><label for="capNid">Captain's national ID</label><input id="capNid" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="14 digits"></div>
+          </div>
+          <div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>This tournament is for company employees, so we verify every player with their national ID. Only the organizers can see these numbers. They are never shown on this site.</span></div>
+        </div>
+
+        <div class="step" data-step="2">
+          <p class="count" id="plCount"></p>
+          <div class="players" id="players"></div>
+          <button class="btn btn-o" id="addPl" type="button">Add player</button>
+        </div>
+
+        <div class="step review" data-step="3">
+          <div id="review"></div>
+          <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="check"><input type="checkbox" id="agree"><span>I agree to the tournament rules, the details are correct, and I am allowed to share my teammates' details (including national IDs) for this registration.</span></label>
+        </div>
+
+        <div class="msg" id="regMsg" role="status" aria-live="polite"></div>
+        <div class="nav">
+          <button class="btn btn-o" id="backBtn" type="button" hidden>Back</button>
+          <span></span>
+          <button class="btn btn-g" id="nextBtn" type="button">Next</button>
+          <button class="btn btn-y" id="regBtn" type="submit" hidden>Submit registration</button>
+        </div>
+      </form>
+
+      <div class="done" id="done" aria-live="polite">
+        <div class="pass">
+          <small>Your team is registered</small>
+          <div class="team" id="dTeam"></div>
+          <small>Registration code</small>
+          <div class="code" id="dCode"></div>
+          <span class="st" id="dStatus"></span>
+        </div>
+        <div class="acts">
+          <button class="btn btn-g" id="copyBtn" type="button">Copy code</button>
+          <a class="btn btn-ol" id="shareBtn" target="_blank" rel="noopener" style="color:var(--turf);border-color:var(--turf)">Share on WhatsApp</a>
+          <button class="btn btn-o" id="againBtn" type="button">Register another team</button>
+        </div>
+        <p class="n">Keep this code. You'll need it, with the last 4 digits of the captain's mobile, to track your status below.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="s" id="trackSec" style="padding-top:10px"><div class="wrap">
+    <h2>Track your registration</h2>
+    <p class="sub">Enter your registration code and the last 4 digits of the captain's mobile.</p>
+    <div class="trackbox">
+      <form id="trkForm" novalidate>
+        <div class="row2">
+          <div class="field"><label for="tCode">Registration code</label><input id="tCode" placeholder="KC-XXXXXX" autocomplete="off"></div>
+          <div class="field"><label for="tPhone">Last 4 digits</label><input id="tPhone" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+        </div>
+        <button class="btn btn-g" id="tBtn" type="submit">Check status</button>
+        <div class="msg" id="tMsg" role="status" aria-live="polite"></div>
+      </form>
+      <div class="result" id="tRes"></div>
+    </div>
+  </div></section>
+
+  <section class="s" id="faqSec" style="padding-top:10px"><div class="wrap">
+    <h2>Questions</h2>
+    <div class="faq" id="faq" style="margin-top:22px"></div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="org"><span class="org-role" id="orgRole">Tournament organizer</span><b id="orgName">Mohamed Kamal</b><a id="orgPhone" href="tel:01146204668" dir="ltr">01146204668</a>
+    <a class="wa" id="orgWa" href="https://wa.me/201146204668" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.900 11.900 0 0 0 4.600 4c1.700.7 2.400.800 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.2-.2-.5-.3z"/></svg>Chat with the organizer</a></div>
+  <div class="foot-r"><span id="fName">Micro Cup 2026</span><span id="fContact"></span></div>
+</div></footer>
+
+<a class="btn btn-y sticky" id="sticky" href="#register">Register your team</a>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* ===== Tournament settings: edit the values here only ===== */
+const CONFIG = {
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzWwV09KXr66FdrABYJZB1VPofkCiqsmUjisxIlLkG5hwMHNZasvPTmzPgAtKtrB_Fahw/exec",
+  NAME: "Micro Cup 2026",
+  DATE: "",                     // e.g. Friday, 9 January 2026
+  PLACE: "",                    // venue
+  FEE: "",                      // team fee, e.g. EGP 1,500 (or Free)
+  PRIZE: "",                    // optional
+  REG_DEADLINE: "",             // registration closes, Cairo time, format: 2026-01-05 23:59 (must match REG_DEADLINE in KoraCode.gs)
+  START: "",                    // optional: tournament start, same format, for the countdown after registration closes
+  MAX_TEAMS: 16,                // must match MAX_TEAMS in KoraCode.gs
+  PROJECTS: ["POC","AVP","GT","Audio","Test Mart","USL"],   // must match PROJECTS in KoraCode.gs
+  MIN_PLAYERS: 5,
+  MAX_PLAYERS: 10,
+  ORGANIZER: { NAME: "Mohamed Kamal", ROLE: "Tournament organizer", PHONE: "01146204668" },
+  WHATSAPP: "",
+  RULES: [                      // tournament rules, one per line (leave empty to hide the section)
+  ],
+  FAQ: [
+    ["Can the captain also play?","Yes. Enter the captain's details first, then add them to the players list if they will play."],
+    ["Why do you need national IDs?","The tournament is for company employees only. IDs are used to verify every player and to prevent anyone from joining two teams. Only the organizers can see them."],
+    ["How many players can I register?","Between 5 and 10 players per team."],
+    ["How do I know my team is confirmed?","Use your registration code with the last 4 digits of the captain's mobile in \"Track your registration\". The status changes from Pending to Confirmed."],
+    ["What does Waitlist mean?","The maximum number of teams has been reached. Your team stays on the waitlist and is confirmed if a spot opens."],
+    ["Can one person play in two teams?","No. Each national ID can appear in one team only."]
+  ]
+};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const latin=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function show(el,k,h){el.className="msg show "+k;el.innerHTML=h}
+function validNid(s){
+  if(!/^[23]\d{13}$/.test(s))return false;
+  const y=(s[0]==="2"?1900:2000)+ +s.slice(1,3),m=+s.slice(3,5),d=+s.slice(5,7),dt=new Date(y,m-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d||dt>new Date())return false;
+  return ["01","02","03","04","11","12","13","14","15","16","17","18","19","21","22","23","24","25","26","27","28","29","31","32","33","34","35","88"].includes(s.slice(7,9));
+}
+/* Cairo local time "YYYY-MM-DD HH:mm" -> Date */
+function cairoDate(s){
+  const m=String(s||"").match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/);if(!m)return null;
+  const want=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+  const f=new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Cairo",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  let t=want;
+  for(let i=0;i<3;i++){const p={};f.formatToParts(new Date(t)).forEach(x=>p[x.type]=x.value);t-=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-want}
+  return new Date(t);
+}
+const maskNid=s=>"••••••••••"+s.slice(-4);
+
+/* ---- static content from CONFIG ---- */
+(function(){
+  document.title=CONFIG.NAME+" | Team Registration";$("fName").textContent=CONFIG.NAME;
+  const f=[["Date",CONFIG.DATE],["Venue",CONFIG.PLACE],["Team fee",CONFIG.FEE],["Teams",CONFIG.MAX_TEAMS+" teams"]];
+  if(CONFIG.PRIZE)f.push(["Prize",CONFIG.PRIZE]);
+  $("facts").innerHTML=f.map(x=>`<div class="fact"><span>${x[0]}</span><b>${esc(x[1]||"To be announced")}</b></div>`).join("");
+  if(CONFIG.RULES.length){$("rulesSec").hidden=false;$("rules").innerHTML=CONFIG.RULES.map(r=>`<li>${esc(r)}</li>`).join("")}
+  $("limits").textContent=`${CONFIG.MIN_PLAYERS} to ${CONFIG.MAX_PLAYERS} players`;
+  $("faq").innerHTML=CONFIG.FAQ.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("");
+  if(CONFIG.ORGANIZER){const o=CONFIG.ORGANIZER;$("orgRole").textContent=o.ROLE;$("orgName").textContent=o.NAME;$("orgPhone").textContent=o.PHONE;$("orgPhone").href="tel:"+o.PHONE.replace(/\s/g,"");$("orgWa").href="https://wa.me/"+o.PHONE.replace(/\D/g,"").replace(/^0/,"20")}
+  if(CONFIG.WHATSAPP)$("fContact").innerHTML=`Questions? <a href="https://wa.me/${esc(CONFIG.WHATSAPP)}" target="_blank" rel="noopener">WhatsApp us</a>`;
+})();
+
+/* ---- countdown + closing ---- */
+let CLOSED=false;
+(function(){
+  const dl=cairoDate(CONFIG.REG_DEADLINE),st=cairoDate(CONFIG.START);
+  if(!dl&&!st)return;
+  const box=$("cd");box.hidden=false;
+  function tick(){
+    const now=Date.now();let target=null,label="";
+    if(dl&&now<dl){target=dl;label="Registration closes in"}
+    else if(dl&&now>=dl){CLOSED=true;if(st&&now<st){target=st;label="Registration is closed. Tournament starts in"}else{box.className="cd closed";$("cdLabel").textContent="Registration is closed";$("cdTiles").hidden=true;lock();return false}}
+    else if(st&&now<st){target=st;label="Tournament starts in"}
+    else{box.hidden=true;return false}
+    const s=Math.max(0,Math.floor((target-now)/1000));
+    $("cdLabel").textContent=label;
+    $("cdD").textContent=Math.floor(s/86400);$("cdH").textContent=Math.floor(s%86400/3600);$("cdM").textContent=Math.floor(s%3600/60);$("cdS").textContent=s%60;
+    if(CLOSED)lock();
+    return true;
   }
-  return { sh: sh, fresh: false };
+  function lock(){const b=$("nextBtn");if(b){b.disabled=true;b.textContent="Registration closed"}$("sticky").hidden=true}
+  if(tick()!==false)setInterval(tick,1000);
+})();
+
+/* ---- teams board + spots ---- */
+if(CONFIG.APPS_SCRIPT_URL)fetch(CONFIG.APPS_SCRIPT_URL+"?teams=1").then(r=>r.json()).then(j=>{
+  if(!j||!j.ok)return;const L=j.teams||[];
+  $("teamsN").textContent=L.length?`(${L.length}/${CONFIG.MAX_TEAMS})`:"";
+  $("board").innerHTML=L.length?L.map(t=>`<div class="tm"><em class="${t.status==="Confirmed"?"":"p"}">${esc(t.status)}</em><b>${esc(t.team)}</b><span>${esc(t.project)} · ${+t.players} players</span></div>`).join(""):'<div class="empty" style="grid-column:1/-1">No teams yet. Be the first to register.</div>';
+}).catch(()=>{$("board").innerHTML=""});
+
+/* ---- wizard ---- */
+const projOpts=first=>`<option value="">${first}</option>`+CONFIG.PROJECTS.map(p=>`<option>${esc(p)}</option>`).join("");
+$("capProject").innerHTML=projOpts("Select project");
+function plRow(v){
+  v=v||{};const d=document.createElement("div");d.className="pl";
+  d.innerHTML=`<div class="top"><i></i><button type="button" aria-label="Remove player">Remove</button></div>
+  <div class="c-name"><label>Player name</label><input data-f="name" maxlength="50" autocomplete="off"></div>
+  <div class="c-proj"><label>Project</label><select data-f="project">${projOpts("Select")}</select></div>
+  <div class="c-num"><label>Shirt no.</label><input data-f="num" inputmode="numeric" maxlength="2" autocomplete="off"></div>
+  <div class="c-nid"><label>National ID</label><input data-f="nid" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="14 digits"></div>`;
+  ["name","project","num"].forEach(k=>{if(v[k])d.querySelector(`[data-f=${k}]`).value=v[k]});
+  return d;
 }
-// Teams columns: A code | B time | C team | D captain | E mobile | F captain project | G captain national ID | H players | I status | J note
-function teamsSheet_() {
-  const r = sheet_(TEAMS, ['Registration code', 'Registered at', 'Team', 'Captain', 'Mobile', 'Captain project', 'Captain national ID', 'Players', 'Status', 'Note shown to team']);
-  if (r.fresh) {
-    r.sh.getRange('I2:I1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
-    r.sh.getRange('E:E').setNumberFormat('@'); r.sh.getRange('G:G').setNumberFormat('@');
+function plRender(){
+  const rows=[...$("players").children];
+  rows.forEach((r,k)=>{r.querySelector(".top i").textContent="Player "+(k+1);r.querySelector(".top button").hidden=rows.length<=CONFIG.MIN_PLAYERS});
+  $("addPl").hidden=rows.length>=CONFIG.MAX_PLAYERS;
+  const filled=rows.filter(r=>r.querySelector("[data-f=name]").value.trim()).length;
+  $("plCount").textContent=`${filled} of ${rows.length} players filled in (${CONFIG.MIN_PLAYERS} to ${CONFIG.MAX_PLAYERS} allowed)`;
+}
+$("addPl").addEventListener("click",()=>{$("players").appendChild(plRow());plRender();$("players").lastElementChild.querySelector("input").focus();saveDraft()});
+$("players").addEventListener("click",e=>{const b=e.target.closest(".top button");if(!b)return;if($("players").children.length>CONFIG.MIN_PLAYERS){b.closest(".pl").remove();plRender();saveDraft()}});
+
+/* draft: saved on this device only, national IDs are never stored */
+const DK="mc_draft_v1";let dt;
+function saveDraft(){clearTimeout(dt);dt=setTimeout(()=>{try{
+  localStorage.setItem(DK,JSON.stringify({team:$("team").value,captain:$("captain").value,phone:$("phone").value,capProject:$("capProject").value,
+    players:[...$("players").children].map(r=>({name:r.querySelector("[data-f=name]").value,project:r.querySelector("[data-f=project]").value,num:r.querySelector("[data-f=num]").value}))}))}catch(e){}},400)}
+function loadDraft(){
+  try{const d=JSON.parse(localStorage.getItem(DK)||"null");if(!d)return false;
+    if(!(d.team||d.captain||d.phone||(d.players||[]).some(p=>p.name)))return false;
+    $("team").value=d.team||"";$("captain").value=d.captain||"";$("phone").value=d.phone||"";$("capProject").value=d.capProject||"";
+    const L=(d.players||[]).slice(0,CONFIG.MAX_PLAYERS);while(L.length<CONFIG.MIN_PLAYERS)L.push({});
+    L.forEach(p=>$("players").appendChild(plRow(p)));return true}catch(e){return false}
+}
+if(loadDraft())$("draftNote").hidden=false;
+else for(let i=0;i<CONFIG.MIN_PLAYERS;i++)$("players").appendChild(plRow());
+plRender();
+$("regForm").addEventListener("input",()=>{saveDraft();plRender()});
+$("draftClear").addEventListener("click",()=>{try{localStorage.removeItem(DK)}catch(e){}$("regForm").reset();$("players").innerHTML="";for(let i=0;i<CONFIG.MIN_PLAYERS;i++)$("players").appendChild(plRow());plRender();$("draftNote").hidden=true;go(1)});
+
+let STEP=1;
+function go(n){
+  STEP=n;
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",+s.dataset.step===n));
+  [...$("stepsBar").children].forEach((li,i)=>{li.className=i+1===n?"on":(i+1<n?"done":"")});
+  $("backBtn").hidden=n===1;$("nextBtn").hidden=n===3;$("regBtn").hidden=n!==3;
+  $("regMsg").className="msg";
+  if(n===3)renderReview();
+  $("register").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
+}
+function readTeam(){
+  const team=$("team").value.trim(),captain=$("captain").value.trim(),phone=latin($("phone").value).replace(/\D/g,"");
+  const capProject=$("capProject").value,capNid=latin($("capNid").value).replace(/\D/g,"");
+  if(team.length<3)return{err:"Enter the team name (at least 3 characters)."};
+  if(captain.length<3)return{err:"Enter the captain's name."};
+  if(!/^01[0125]\d{8}$/.test(phone))return{err:"Enter a valid Egyptian mobile number: 11 digits starting with 01."};
+  if(!capProject)return{err:"Select the captain's project."};
+  if(!validNid(capNid))return{err:"The captain's national ID is not valid. It must be 14 digits."};
+  return{data:{team,captain,phone,captainProject:capProject,captainNid:capNid}};
+}
+function readPlayers(){
+  const players=[],nums=new Set(),nids=new Set();
+  for(const r of $("players").children){
+    const g=f=>r.querySelector(`[data-f=${f}]`).value.trim();
+    const name=g("name"),num=latin(g("num")).replace(/\D/g,""),project=g("project"),nid=latin(g("nid")).replace(/\D/g,"");
+    if(!name&&!num&&!nid&&!project)continue;
+    if(name.length<3)return{err:"Enter each player's full name."};
+    if(!project)return{err:`Select a project for "${esc(name)}".`};
+    if(!validNid(nid))return{err:`The national ID for "${esc(name)}" is not valid. It must be 14 digits.`};
+    if(!num||+num<1||+num>99)return{err:`Shirt number for "${esc(name)}" must be between 1 and 99.`};
+    if(nums.has(num))return{err:`Shirt number ${esc(num)} is used twice.`};
+    if(nids.has(nid))return{err:`A national ID is entered twice (${esc(name)}).`};
+    nums.add(num);nids.add(nid);players.push({name,num,project,nid});
   }
-  return r.sh;
+  if(players.length<CONFIG.MIN_PLAYERS)return{err:`Register at least ${CONFIG.MIN_PLAYERS} players.`};
+  return{players};
 }
-// Players columns: A code | B team | C player | D project | E national ID | F shirt no.
-function playersSheet_() {
-  const r = sheet_(PLAYERS, ['Registration code', 'Team', 'Player', 'Project', 'National ID', 'Shirt no.']);
-  if (r.fresh) r.sh.getRange('E:E').setNumberFormat('@');
-  return r.sh;
+function renderReview(){
+  const t=readTeam().data,p=readPlayers().players;if(!t||!p)return;
+  $("review").innerHTML=`<dl><dt>Team</dt><dd>${esc(t.team)}</dd><dt>Captain</dt><dd>${esc(t.captain)} · ${esc(t.captainProject)}</dd><dt>Captain's ID</dt><dd class="mono">${maskNid(t.captainNid)}</dd><dt>Mobile</dt><dd dir="ltr" style="text-align:start">${esc(t.phone)}</dd></dl>
+  <table><thead><tr><th>#</th><th>Player</th><th>Project</th><th>Shirt</th><th>National ID</th></tr></thead><tbody>${p.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.project)}</td><td>${esc(x.num)}</td><td class="mono">${maskNid(x.nid)}</td></tr>`).join("")}</tbody></table>`;
+}
+$("nextBtn").addEventListener("click",()=>{
+  if(CLOSED)return;
+  const m=$("regMsg"),r=STEP===1?readTeam():readPlayers();
+  if(r.err)return show(m,"err",r.err);go(STEP+1);
+});
+$("backBtn").addEventListener("click",()=>go(STEP-1));
+
+$("regForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(STEP!==3||CLOSED)return;
+  const m=$("regMsg"),b=$("regBtn"),t=readTeam(),p=readPlayers();
+  if(t.err){go(1);return show($("regMsg"),"err",t.err)}
+  if(p.err){go(2);return show($("regMsg"),"err",p.err)}
+  if(!$("agree").checked)return show(m,"err","Please agree to the rules first.");
+  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","Registration is not open yet. Please try again later.");
+  b.disabled=true;show(m,"ok","Sending...");
+  try{
+    const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"register",data:Object.assign({},t.data,{players:p.players,website:$("site").value})})});
+    const j=await r.json();
+    if(j.ok)success(j,t.data);
+    else show(m,"err",esc(j.error||"Something went wrong. Please try again."));
+  }catch(x){show(m,"err","We couldn't send your registration. Check your connection and try again.")}
+  b.disabled=false;
+});
+
+function success(j,t){
+  try{localStorage.removeItem(DK)}catch(e){}
+  const wl=j.status==="Waitlist";
+  $("dTeam").textContent=t.team;$("dCode").textContent=j.id;
+  const s=$("dStatus");s.textContent=wl?"Waitlist":"Pending review";s.className="st"+(wl?" wl":"");
+  const msg=`${t.team} is registered for ${CONFIG.NAME}. Our registration code: ${j.id}`;
+  $("shareBtn").href="https://wa.me/?text="+encodeURIComponent(msg);
+  $("regForm").hidden=true;$("stepsBar").hidden=true;$("done").classList.add("on");
+  $("done").scrollIntoView({behavior:calm?"auto":"smooth",block:"center"});
+  if(!calm)confetti();
+}
+$("copyBtn").addEventListener("click",async()=>{
+  const c=$("dCode").textContent;
+  try{await navigator.clipboard.writeText(c)}catch(e){const i=document.createElement("input");i.value=c;document.body.appendChild(i);i.select();document.execCommand("copy");i.remove()}
+  $("copyBtn").textContent="Copied";setTimeout(()=>$("copyBtn").textContent="Copy code",2000);
+});
+$("againBtn").addEventListener("click",()=>{
+  $("done").classList.remove("on");$("regForm").hidden=false;$("stepsBar").hidden=false;$("regForm").reset();
+  $("players").innerHTML="";for(let i=0;i<CONFIG.MIN_PLAYERS;i++)$("players").appendChild(plRow());plRender();go(1);
+});
+
+/* ---- confetti (one short burst) ---- */
+function confetti(){
+  const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#00e5b8","#ffffff","#2a7fff","#ffd23f"];
+  const P=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,w:6+Math.random()*7,h:10+Math.random()*8,vy:2.5+Math.random()*4,vx:-2+Math.random()*4,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();
+  (function f(t){
+    x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(t-t0<3200)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);
+  })(t0);
 }
 
-function doGet(e) {
-  try {
-    const p = e.parameter || {};
-    if (p.info) {
-      const sh = teamsSheet_();
-      const st = sh.getLastRow() > 1 ? sh.getRange(2, 9, sh.getLastRow() - 1, 1).getValues().map(r => r[0]) : [];
-      return out_({ ok: true, teams: st.filter(s => s === 'Confirmed' || s === 'Pending').length });
+/* ---- tracking ---- */
+$("trkForm").addEventListener("submit",async e=>{
+  e.preventDefault();const m=$("tMsg"),res=$("tRes");res.className="result";
+  const id=$("tCode").value.trim().toUpperCase(),p=latin($("tPhone").value).replace(/\D/g,"");
+  if(!/^KC-[A-Z0-9]{6}$/.test(id))return show(m,"err","The code looks like KC-XXXXXX.");
+  if(p.length!==4)return show(m,"err","Enter the last 4 digits of the mobile number.");
+  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","Tracking is not available yet.");
+  $("tBtn").disabled=true;m.className="msg";
+  try{
+    const r=await fetch(CONFIG.APPS_SCRIPT_URL+"?track="+encodeURIComponent(id)+"&p="+p);const j=await r.json();
+    if(!j.ok)show(m,"err",esc(j.error||"No registration found with these details."));
+    else{
+      const c=j.status==="Confirmed"?"st-ok":(j.status==="Rejected"?"st-bad":"st-wait");
+      res.innerHTML=`<p class="rst ${c}">${esc(j.status)}</p><div>Team: <b>${esc(j.team)}</b></div>${j.note?`<p style="margin:8px 0 0">${esc(j.note)}</p>`:""}`;res.className="result show";
     }
-    if (p.teams) {
-      const sh = teamsSheet_();
-      const list = [];
-      if (sh.getLastRow() > 1) {
-        const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getDisplayValues();
-        for (const r of rows) {
-          if (r[8] === 'Confirmed' || r[8] === 'Pending') list.push({ team: r[2], project: r[5], players: Number(r[7]) || 0, status: r[8] });
-        }
-      }
-      return out_({ ok: true, teams: list.slice(0, 100) });
-    }
-    if (p.track) {
-      const id = String(p.track).toUpperCase(), last4 = String(p.p || '');
-      if (!/^KC-[A-Z0-9]{6}$/.test(id) || !/^\d{4}$/.test(last4)) return out_({ ok: false, error: 'Invalid details.' });
-      const sh = teamsSheet_();
-      if (sh.getLastRow() > 1) {
-        const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 10).getDisplayValues();
-        for (const r of rows) {
-          if (r[0] === id && digits_(r[4]).slice(-4) === last4)
-            return out_({ ok: true, team: r[2], status: r[8] || 'Pending', note: r[9] || '' });
-        }
-      }
-      return out_({ ok: false, error: 'No registration found. Check the code and the last 4 digits.' });
-    }
-    return out_({ ok: true, service: 'micro-cup' });
-  } catch (err) {
-    return out_({ ok: false, error: 'Something went wrong. Please try again.' });
-  }
-}
+  }catch(x){show(m,"err","We couldn't reach the server. Please try again.")}
+  $("tBtn").disabled=false;
+});
 
-function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents);
-    if (body.action !== 'register') return out_({ ok: false, error: 'Unknown request.' });
-    const d = body.data || {};
-    if (d.website) return out_({ ok: true, id: 'KC-000000', status: 'Pending' }); // bot trap
-    if (REG_DEADLINE && new Date() > Utilities.parseDate(REG_DEADLINE, 'Africa/Cairo', 'yyyy-MM-dd HH:mm')) return out_({ ok: false, error: 'Registration is closed.' });
-
-    const team = clean_(d.team, 40), captain = clean_(d.captain, 60), phone = digits_(d.phone);
-    const capProject = String(d.captainProject || ''), capNid = digits_(d.captainNid);
-    if (team.length < 3) return out_({ ok: false, error: 'Enter the team name.' });
-    if (captain.length < 3) return out_({ ok: false, error: 'Enter the captain name.' });
-    if (!/^01[0125]\d{8}$/.test(phone)) return out_({ ok: false, error: 'Invalid mobile number.' });
-    if (PROJECTS.indexOf(capProject) < 0) return out_({ ok: false, error: 'Choose the captain\'s project.' });
-    if (!validNid_(capNid)) return out_({ ok: false, error: 'The captain\'s national ID is not valid (14 digits).' });
-
-    const players = (Array.isArray(d.players) ? d.players : []).slice(0, MAX_PLAYERS)
-      .map(p => ({ name: clean_(p.name, 50), num: digits_(p.num), project: String(p.project || ''), nid: digits_(p.nid) }))
-      .filter(p => p.name || p.num || p.nid);
-    if (players.length < MIN_PLAYERS) return out_({ ok: false, error: 'Register at least ' + MIN_PLAYERS + ' players.' });
-    const nums = {}, nids = {};
-    for (const p of players) {
-      if (p.name.length < 3) return out_({ ok: false, error: 'Enter each player\'s full name.' });
-      if (PROJECTS.indexOf(p.project) < 0) return out_({ ok: false, error: 'Choose a project for ' + p.name + '.' });
-      if (!validNid_(p.nid)) return out_({ ok: false, error: 'The national ID for ' + p.name + ' is not valid (14 digits).' });
-      if (+p.num < 1 || +p.num > 99 || nums[p.num]) return out_({ ok: false, error: 'Shirt numbers must be between 1 and 99 with no duplicates.' });
-      if (nids[p.nid]) return out_({ ok: false, error: 'A national ID is entered twice in your players.' });
-      nums[p.num] = 1; nids[p.nid] = 1;
-    }
-    const people = {}; players.forEach(p => people[p.nid] = 1); people[capNid] = 1;   // the captain may also be a player
-
-    const lock = LockService.getScriptLock();
-    lock.waitLock(20000);
-    try {
-      const sh = teamsSheet_(), pl = playersSheet_();
-      const rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 9).getDisplayValues() : [];
-      const prow = pl.getLastRow() > 1 ? pl.getRange(2, 1, pl.getLastRow() - 1, 5).getDisplayValues() : [];
-      const live = {};   // registration codes that are not rejected
-      const today = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd');
-      let sameDay = 0, active = 0;
-      for (const r of rows) {
-        if (r[8] !== 'Rejected') live[r[0]] = 1;
-        if (norm_(r[2]) === norm_(team) && r[8] !== 'Rejected') return out_({ ok: false, error: 'This team name is already registered. Choose another name.' });
-        if (digits_(r[4]) === phone && String(r[1]).slice(0, 10) === today) sameDay++;
-        if (r[8] === 'Confirmed' || r[8] === 'Pending') active++;
-        if (live[r[0]] && people[digits_(r[6])]) return out_({ ok: false, error: 'The person with national ID ending ' + digits_(r[6]).slice(-4) + ' is already registered in another team.' });
-      }
-      for (const r of prow) {
-        if (live[r[0]] && people[digits_(r[4])]) return out_({ ok: false, error: 'The person with national ID ending ' + digits_(r[4]).slice(-4) + ' is already registered in another team.' });
-      }
-      if (sameDay >= DAILY_LIMIT_PER_PHONE) return out_({ ok: false, error: 'Daily registration limit reached for this number.' });
-
-      const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let id = '';
-      do { id = 'KC-'; for (let i = 0; i < 6; i++) id += A.charAt(Math.floor(Math.random() * A.length)); }
-      while (rows.some(r => r[0] === id));
-
-      const status = active >= MAX_TEAMS ? 'Waitlist' : 'Pending';
-      sh.appendRow([id, Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm'), safe_(team), safe_(captain), "'" + phone, capProject, "'" + capNid, players.length, status, '']);
-      const vals = players.map(p => [id, safe_(team), safe_(p.name), p.project, "'" + p.nid, p.num]);
-      pl.getRange(pl.getLastRow() + 1, 1, vals.length, 6).setValues(vals);
-      notify_(id, team, captain, phone, capProject, players.length, status);
-      return out_({ ok: true, id: id, status: status });
-    } finally {
-      lock.releaseLock();
-    }
-  } catch (err) {
-    return out_({ ok: false, error: 'Something went wrong. Please try again.' });
-  }
-}
-
-
-/** Email the organizer about a new registration (no national IDs are sent). Never blocks the registration. */
-function notify_(id, team, captain, phone, project, count, status) {
-  try {
-    const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
-    if (!to) return;
-    const total = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TEAMS).getLastRow() - 1;
-    MailApp.sendEmail({
-      to: to,
-      subject: 'Micro Cup: new team registered - ' + team + ' (' + status + ')',
-      htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6">' +
-        '<h3 style="margin:0 0 8px">New team registration</h3>' +
-        '<b>Team:</b> ' + esc_(team) + '<br><b>Captain:</b> ' + esc_(captain) + ' (' + esc_(project) + ')<br>' +
-        '<b>Mobile:</b> ' + esc_(phone) + '<br><b>Players:</b> ' + count + '<br>' +
-        '<b>Status:</b> ' + esc_(status) + '<br><b>Code:</b> ' + esc_(id) + '<br><br>' +
-        'Total registrations so far: ' + total + '<br>' +
-        '<a href="' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '">Open the sheet</a></div>'
-    });
-  } catch (err) { /* ignore: a failed email must not break registration */ }
-}
-function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-
-/** Run once from the editor to grant email permission, then Deploy > Manage deployments > pencil > New version */
-function authorizeMail() {
-  const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
-  MailApp.sendEmail(to, 'Micro Cup: notifications are on', 'You will get an email here for every new team registration.');
-  Logger.log('Test email sent to ' + to);
-}
+/* ---- sticky register button (mobile) ---- */
+(function(){
+  const s=$("sticky");if(!("IntersectionObserver"in window))return;
+  let regSeen=false,coverSeen=true;
+  const upd=()=>s.classList.toggle("show",!regSeen&&!coverSeen&&!CLOSED);
+  new IntersectionObserver(es=>{regSeen=es[0].isIntersecting;upd()}).observe($("register"));
+  new IntersectionObserver(es=>{coverSeen=es[0].isIntersecting;upd()}).observe(document.querySelector(".cover-img"));
+})();
+</script>
+</body>
+</html>
