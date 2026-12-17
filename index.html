@@ -42,7 +42,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;line-height:1.05}
 .cover-img img{width:100%;height:auto;display:block}
 .cover-cta{position:absolute;left:35.9%;width:28.2%;top:82.3%;height:10.4%;border-radius:999px}
 .cover-cta:focus-visible{outline:4px solid #fff;outline-offset:2px}
-.cover-bar{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:16px;background:var(--turf)}
+.cover-bar{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:14px 16px;background:var(--turf)}
+.cover-bar[hidden]{display:none}
 .spots{display:inline-flex;align-items:center;gap:8px;color:#d8e2f0;font-size:17px}
 .spots b{font:700 34px var(--disp);color:var(--accent)}
 .spots[hidden]{display:none}
@@ -110,8 +111,7 @@ footer a{color:var(--accent)}
     <img src="cover.jpg" alt="Micro Cup 2026 by MEEG. One company, one champion. Registration is open." width="1672" height="773">
     <a class="cover-cta" href="#register" aria-label="Register your team"></a>
   </div>
-  <div class="cover-bar">
-    <a class="btn btn-y" href="#register">Register your team</a>
+  <div class="cover-bar" id="coverBar" hidden>
     <span class="spots" id="spots" hidden><b id="spotsN">0</b> teams left</span>
     <span class="spots" id="fullMsg" hidden>Tournament full: new registrations go on the waitlist</span>
   </div>
@@ -201,7 +201,7 @@ function show(el,k,h){el.className="msg show "+k;el.innerHTML=h}
 
 if(CONFIG.APPS_SCRIPT_URL)fetch(CONFIG.APPS_SCRIPT_URL+"?info=1").then(r=>r.json()).then(j=>{
   if(!j||!j.ok)return;const left=Math.max(0,CONFIG.MAX_TEAMS-j.teams);
-  $("spots").hidden=false;$("spotsN").textContent=left;
+  $("coverBar").hidden=false;$("spots").hidden=false;$("spotsN").textContent=left;
   if(left===0){$("spots").hidden=true;$("fullMsg").hidden=false;}
 }).catch(()=>{});
 
