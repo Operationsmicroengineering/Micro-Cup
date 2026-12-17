@@ -1,95 +1,106 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كأس الشركة | التسجيل</title>
-<meta name="description" content="التسجيل في دورة كرة القدم: سجّل فريقك وتابع حالة التسجيل.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23fff%27 stroke=%27%230f3d2a%27 stroke-width=%274%27/%3E%3Cpath d=%27M32 20l10 7-4 12H26l-4-12z%27 fill=%27%230f3d2a%27/%3E%3C/svg%3E">
+<title>Company Cup | Team Registration</title>
+<meta name="description" content="Register your football team for the Company Cup and track your registration.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23fff%27 stroke=%27%2306185a%27 stroke-width=%274%27/%3E%3Cpath d=%27M32 20l10 7-4 12H26l-4-12z%27 fill=%27%2306185a%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Lalezar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
+/* لون الموقع: غيّر السطر ده بس (--base) والباقي بيتحسب منه */
 :root{
-  --turf:#0f3d2a; --turf-2:#145236; --turf-3:#1d6b45; --chalk:#f4f7f1; --ink:#0c1f16; --muted:#5d7466;
-  --yellow:#ffd23f; --red:#d7263d; --line:#cfdcd2;
-  --disp:'Lalezar','IBM Plex Sans Arabic',sans-serif; --text:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --base:#06185a;
+  --accent:#00e5b8;
+  --on-accent:#041238;
+  --turf:var(--base);
+  --turf-2:color-mix(in srgb,var(--base),#fff 9%);
+  --turf-3:color-mix(in srgb,var(--base),#fff 30%);
+  --chalk:color-mix(in srgb,var(--base) 5%,#fff);
+  --ink:color-mix(in srgb,var(--base),#000 70%);
+  --muted:color-mix(in srgb,var(--base) 55%,#5a5a5a);
+  --line:color-mix(in srgb,var(--base) 18%,#fff);
+  --red:#d7263d;
+  --disp:'Barlow Condensed','Barlow',sans-serif; --text:'Barlow',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--chalk);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.8;overflow-x:hidden}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:4px}
+body{margin:0;background:var(--chalk);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.6;overflow-x:hidden}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
 .wrap{width:min(1040px,100% - 32px);margin-inline:auto}
-h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.25}
+h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;line-height:1.05}
 .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 28px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn-y{background:var(--yellow);color:#1b1500}.btn-y:hover{background:#ffdc66}
+.btn-y{background:var(--accent);color:var(--on-accent)}.btn-y:hover{filter:brightness(1.08)}
 .btn-g{background:var(--turf);color:#fff}.btn-g:hover{background:var(--turf-2)}
 .btn-o{background:transparent;border:2px solid var(--turf);color:var(--turf);padding:8px 18px}
 .btn[disabled]{opacity:.6;cursor:wait}
 
-/* hero: ملعب */
 .hero{background:var(--turf);color:#fff;position:relative;overflow:hidden;
   background-image:repeating-linear-gradient(90deg,var(--turf) 0 90px,var(--turf-2) 90px 180px)}
 .hero svg.pitch{position:absolute;inset:0;width:100%;height:100%;opacity:.28}
-.hero .wrap{position:relative;padding-block:72px 84px;text-align:center}
-.hero small{display:inline-block;background:var(--yellow);color:#1b1500;font-weight:600;border-radius:99px;padding:1px 16px;font-size:15px;margin-bottom:16px}
-.hero h1{font-size:clamp(46px,9vw,96px);line-height:1.15;margin-bottom:10px}
-.hero p{margin:0 auto 28px;max-width:34ch;font-size:19px;color:#d6e7da}
-.spots{display:inline-flex;align-items:center;gap:10px;margin-inline-start:14px;color:#d6e7da;font-size:16px}
-.spots b{font:400 30px var(--disp);color:var(--yellow)}
+.hero .wrap{position:relative;padding-block:40px 84px;text-align:center}
+.brandplate{display:inline-block;background:#fff;border-radius:14px;padding:10px 20px;margin-bottom:34px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.brandplate img{display:block;height:52px;width:auto}
+.hero small{display:inline-block;background:var(--accent);color:var(--on-accent);font-weight:600;border-radius:99px;padding:1px 16px;font-size:15px;margin-bottom:16px}
+.hero h1{font-size:clamp(56px,11vw,128px);text-transform:uppercase;letter-spacing:.01em;margin-bottom:12px}
+.hero p{margin:0 auto 28px;max-width:34ch;font-size:20px;color:color-mix(in srgb,#fff 82%,var(--base))}
+.spots{display:inline-flex;align-items:center;gap:8px;margin-inline-start:18px;color:#d8e2f0;font-size:17px}
+.spots b{font:700 34px var(--disp);color:var(--accent)}
 
-/* بيانات الدورة */
 .facts{background:#fff;border-bottom:1px solid var(--line)}
 .facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .fact{padding:22px 18px;border-inline-start:1px solid var(--line)}
 .fact:first-child{border-inline-start:0}
 .fact span{display:block;color:var(--muted);font-size:15px}
-.fact b{font:400 26px var(--disp);color:var(--turf)}
+.fact b{font:700 28px var(--disp);color:var(--turf)}
 
 section.s{padding-block:56px}
-h2{font-size:clamp(30px,4.6vw,44px);color:var(--turf);margin-bottom:6px}
+h2{font-size:clamp(36px,5vw,54px);color:var(--turf);margin-bottom:8px}
 .sub{color:var(--muted);margin:0 0 26px;max-width:58ch}
 
-/* الاستمارة */
 .ticket{background:#fff;border:2px solid var(--turf);border-radius:16px;overflow:hidden}
 .ticket .head{background:var(--turf);color:#fff;padding:14px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.ticket .head h3{font-size:26px}
-.ticket .head span{color:#c6dccb;font-size:15px}
+.ticket .head h3{font-size:30px}
+.ticket .head span{color:#c9d6ea;font-size:15px}
 .ticket form{padding:26px}
 .field{margin-bottom:18px}
 label{display:block;font-weight:600;margin-bottom:6px;font-size:16px}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fbfdfb;border:1.5px solid #a9bdb0;border-radius:8px;padding:11px 13px}
-input:focus{outline:3px solid #ffe9a3;border-color:var(--turf-3)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fbfcfe;border:1.5px solid #a9b6c9;border-radius:8px;padding:11px 13px}
+input:focus{outline:3px solid color-mix(in srgb,var(--accent) 45%,#fff);border-color:var(--turf-3)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .hint{font-size:14px;color:var(--muted);margin:5px 0 0}
 .players{display:grid;gap:10px;margin-bottom:12px}
-.pl{display:grid;grid-template-columns:34px 1fr 96px 40px;gap:10px;align-items:center}
-.pl i{font:400 22px var(--disp);color:var(--turf-3);font-style:normal;text-align:center}
-.pl button{border:1.5px solid #c9a5a9;background:#fff;color:var(--red);border-radius:8px;height:42px;cursor:pointer;font-size:18px}
+.pl{display:grid;grid-template-columns:34px 1fr 110px 40px;gap:10px;align-items:center}
+.pl i{font:700 22px var(--disp);color:var(--turf-3);font-style:normal;text-align:center}
+.pl button{border:1.5px solid #cfa9ae;background:#fff;color:var(--red);border-radius:8px;height:42px;cursor:pointer;font-size:18px}
 .pl button[hidden]{display:block;visibility:hidden}
 .add{margin-bottom:20px}
 .check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 20px;font-weight:400}
-.check input{width:22px;height:22px;margin-top:5px;accent-color:var(--turf)}
-.hp{position:absolute;top:0;right:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:var(--turf)}
+.hp{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
 .msg{margin-top:16px;border-radius:8px;padding:14px 16px;display:none}
 .msg.show{display:block}
-.msg.ok{background:#e4f4e9;border-inline-start:5px solid var(--turf-3)}
+.msg.ok{background:#e6f1ea;border-inline-start:5px solid #2e8b57}
 .msg.err{background:#fde8ea;border-inline-start:5px solid var(--red)}
-.code{font:400 40px var(--disp);letter-spacing:3px;direction:ltr;display:inline-block;color:var(--turf)}
+.code{font:700 44px var(--disp);letter-spacing:3px;display:inline-block;color:var(--turf)}
 .rules{margin:0;padding-inline-start:22px}
 .rules li{margin-bottom:6px}
 .track{max-width:560px}
 .result{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:none}
 .result.show{display:block}
-.st{font:400 28px var(--disp);margin:0 0 2px}
-.st-ok{color:var(--turf-3)}.st-wait{color:#9a6b00}.st-bad{color:var(--red)}
-footer{background:var(--turf);color:#b8d0be;padding-block:26px;font-size:15px}
+.st{font:700 32px var(--disp);margin:0 0 2px}
+.st-ok{color:#2e8b57}.st-wait{color:#9a6b00}.st-bad{color:var(--red)}
+footer{background:var(--turf);color:#c3d0e4;padding-block:26px;font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--accent)}
 @media (max-width:640px){
-  .hero .wrap{padding-block:48px 56px}
+  .hero .wrap{padding-block:28px 56px}
+  .brandplate{margin-bottom:24px}.brandplate img{height:42px}
   .row2{grid-template-columns:1fr}
   .ticket form{padding:18px}
-  .pl{grid-template-columns:26px 1fr 78px 38px;gap:8px}
+  .pl{grid-template-columns:26px 1fr 84px 38px;gap:8px}
   .fact{border-inline-start:0;border-top:1px solid var(--line)}
   .fact:first-child{border-top:0}
   .spots{display:flex;justify-content:center;margin:14px 0 0}
@@ -106,11 +117,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <rect x="30" y="155" width="50" height="90"/><rect x="920" y="155" width="50" height="90"/>
   </svg>
   <div class="wrap">
-    <small id="hTag">باب التسجيل مفتوح</small>
-    <h1 id="hTitle">كأس الشركة</h1>
-    <p id="hSub">سجّل فريقك الآن وانضم للمنافسة.</p>
-    <a class="btn btn-y" href="#register">سجّل فريقك</a>
-    <span class="spots" id="spots" hidden>المتبقي <b id="spotsN">0</b> فريق</span>
+    <div class="brandplate"><img src="logo.png" alt="MEEG, a METI company"></div><br>
+    <small id="hTag">Registration is open</small>
+    <h1 id="hTitle">Company Cup</h1>
+    <p id="hSub">Register your team and take on your colleagues.</p>
+    <a class="btn btn-y" href="#register">Register your team</a>
+    <span class="spots" id="spots" hidden><b id="spotsN">0</b> teams left</span>
   </div>
 </header>
 
@@ -118,64 +130,64 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <main>
   <section class="s" id="rulesSec" hidden><div class="wrap">
-    <h2>شروط الدورة</h2>
+    <h2>Tournament rules</h2>
     <ul class="rules" id="rules"></ul>
   </div></section>
 
   <section class="s" id="register"><div class="wrap">
-    <h2>سجّل فريقك</h2>
-    <p class="sub">املأ بيانات الفريق وأسماء اللاعبين. هتاخد كود تسجيل تتابع بيه حالة فريقك.</p>
+    <h2>Register your team</h2>
+    <p class="sub">Enter your team and player details. You'll get a registration code to track your team's status.</p>
     <div class="ticket">
-      <div class="head"><h3>استمارة تسجيل فريق</h3><span id="limits"></span></div>
+      <div class="head"><h3>Team registration form</h3><span id="limits"></span></div>
       <form id="regForm" novalidate>
         <div class="row2">
-          <div class="field"><label for="team">اسم الفريق</label><input id="team" maxlength="40" required></div>
-          <div class="field"><label for="captain">اسم الكابتن</label><input id="captain" maxlength="60" autocomplete="name" required></div>
+          <div class="field"><label for="team">Team name</label><input id="team" maxlength="40" required></div>
+          <div class="field"><label for="captain">Captain's name</label><input id="captain" maxlength="60" autocomplete="name" required></div>
         </div>
-        <div class="field"><label for="phone">موبايل الكابتن</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" required><p class="hint">الرقم ده هنتواصل معاك عليه.</p></div>
-        <label>اللاعبين</label>
+        <div class="field"><label for="phone">Captain's mobile</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" required><p class="hint">We'll contact you on this number.</p></div>
+        <label>Players</label>
         <div class="players" id="players"></div>
-        <button class="btn btn-o add" id="addPl" type="button">إضافة لاعب</button>
+        <button class="btn btn-o add" id="addPl" type="button">Add player</button>
         <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="check"><input type="checkbox" id="agree"><span>قرأت الشروط وأوافق عليها، وبيانات اللاعبين صحيحة.</span></label>
-        <button class="btn btn-g" id="regBtn" type="submit">أرسل التسجيل</button>
+        <label class="check"><input type="checkbox" id="agree"><span>I have read the rules and agree to them, and the player details are correct.</span></label>
+        <button class="btn btn-g" id="regBtn" type="submit">Submit registration</button>
         <div class="msg" id="regMsg" role="status" aria-live="polite"></div>
       </form>
     </div>
   </div></section>
 
   <section class="s" style="padding-top:0"><div class="wrap track">
-    <h2>تابع تسجيلك</h2>
-    <p class="sub">اكتب كود التسجيل وآخر 4 أرقام من موبايل الكابتن.</p>
+    <h2>Track your registration</h2>
+    <p class="sub">Enter your registration code and the last 4 digits of the captain's mobile.</p>
     <form id="trkForm" novalidate>
       <div class="row2">
-        <div class="field"><label for="tCode">كود التسجيل</label><input id="tCode" dir="ltr" style="text-align:right" placeholder="KC-XXXXXX"></div>
-        <div class="field"><label for="tPhone">آخر 4 أرقام</label><input id="tPhone" inputmode="numeric" maxlength="4"></div>
+        <div class="field"><label for="tCode">Registration code</label><input id="tCode" placeholder="KC-XXXXXX"></div>
+        <div class="field"><label for="tPhone">Last 4 digits</label><input id="tPhone" inputmode="numeric" maxlength="4"></div>
       </div>
-      <button class="btn btn-g" id="tBtn" type="submit">اعرف الحالة</button>
+      <button class="btn btn-g" id="tBtn" type="submit">Check status</button>
       <div class="msg" id="tMsg" role="status" aria-live="polite"></div>
     </form>
     <div class="result" id="tRes"></div>
   </div></section>
 </main>
 
-<footer><div class="wrap"><span id="fName">كأس الشركة</span><span id="fContact"></span></div></footer>
+<footer><div class="wrap"><span id="fName">Company Cup</span><span id="fContact"></span></div></footer>
 
 <script>
-/* ===== إعدادات الدورة: عدّل القيم هنا بس ===== */
+/* ===== Tournament settings: edit the values here only ===== */
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby_s73J7ud4Q_-BA-JkacXo2XfFMMfRmxPCWvwiHHB_E-H7SBBn417BywO6wTXoo4GBIw/exec",          // رابط Web app بعد ما تنشر KoraCode.gs
-  NAME: "كأس الشركة",                     // اسم الدورة، مثال: كأس الحي الأول
-  TAGLINE: "سجّل فريقك وشارك زمايلك في المنافسة.",                  // سطر قصير تحت الاسم (اختياري)
-  DATE: "",                     // مثال: الجمعة 9 يناير 2026
-  PLACE: "",                    // مكان الدورة
-  FEE: "",                      // رسوم الفريق، مثال: 1500 جنيه
-  PRIZE: "",                    // الجائزة (اختياري)
-  MAX_TEAMS: 16,                // لازم يطابق MAX_TEAMS في KoraCode.gs
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxP1PjlyrFvSgxUAJMjWcMXyG5V6sWeyqe6STRWQ1OPG8iW-KUA-L1V_E47C_uRglE91g/exec",
+  NAME: "Company Cup",
+  TAGLINE: "Register your team and take on your colleagues.",
+  DATE: "",                     // e.g. Friday, 9 January 2026
+  PLACE: "",                    // venue
+  FEE: "",                      // team fee, e.g. EGP 1,500
+  PRIZE: "",                    // optional
+  MAX_TEAMS: 16,                // must match MAX_TEAMS in KoraCode.gs
   MIN_PLAYERS: 5,
   MAX_PLAYERS: 10,
-  WHATSAPP: "",                 // رقم واتساب بالصيغة الدولية بدون +، مثال: 201001234567
-  RULES: [                      // شروط الدورة (امسحها كلها لو مفيش)
+  WHATSAPP: "",                 // international format without +, e.g. 201001234567
+  RULES: [                      // tournament rules (leave empty to hide the section)
   ]
 };
 
@@ -184,29 +196,26 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const latin=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 function show(el,k,h){el.className="msg show "+k;el.innerHTML=h}
 
-/* محتوى الصفحة من CONFIG */
 (function(){
-  if(CONFIG.NAME){$("hTitle").textContent=CONFIG.NAME;$("fName").textContent=CONFIG.NAME;document.title=CONFIG.NAME+" | التسجيل"}
+  if(CONFIG.NAME){$("hTitle").textContent=CONFIG.NAME;$("fName").textContent=CONFIG.NAME;document.title=CONFIG.NAME+" | Team Registration"}
   if(CONFIG.TAGLINE)$("hSub").textContent=CONFIG.TAGLINE;
-  const f=[["الموعد",CONFIG.DATE],["المكان",CONFIG.PLACE],["رسوم الفريق",CONFIG.FEE],["عدد الفرق",CONFIG.MAX_TEAMS+" فريق"]];
-  if(CONFIG.PRIZE)f.push(["الجائزة",CONFIG.PRIZE]);
-  $("facts").innerHTML=f.map(x=>`<div class="fact"><span>${x[0]}</span><b>${esc(x[1]||"يُعلن قريبًا")}</b></div>`).join("");
+  const f=[["Date",CONFIG.DATE],["Venue",CONFIG.PLACE],["Team fee",CONFIG.FEE],["Teams",CONFIG.MAX_TEAMS+" teams"]];
+  if(CONFIG.PRIZE)f.push(["Prize",CONFIG.PRIZE]);
+  $("facts").innerHTML=f.map(x=>`<div class="fact"><span>${x[0]}</span><b>${esc(x[1]||"To be announced")}</b></div>`).join("");
   if(CONFIG.RULES.length){$("rulesSec").hidden=false;$("rules").innerHTML=CONFIG.RULES.map(r=>`<li>${esc(r)}</li>`).join("")}
-  $("limits").textContent=`من ${CONFIG.MIN_PLAYERS} إلى ${CONFIG.MAX_PLAYERS} لاعبين`;
-  if(CONFIG.WHATSAPP)$("fContact").innerHTML=`للاستفسار: <a href="https://wa.me/${esc(CONFIG.WHATSAPP)}" style="color:#ffd23f" target="_blank" rel="noopener">واتساب</a>`;
+  $("limits").textContent=`${CONFIG.MIN_PLAYERS} to ${CONFIG.MAX_PLAYERS} players`;
+  if(CONFIG.WHATSAPP)$("fContact").innerHTML=`Questions? <a href="https://wa.me/${esc(CONFIG.WHATSAPP)}" target="_blank" rel="noopener">WhatsApp us</a>`;
 })();
 
-/* الأماكن المتبقية */
 if(CONFIG.APPS_SCRIPT_URL)fetch(CONFIG.APPS_SCRIPT_URL+"?info=1").then(r=>r.json()).then(j=>{
   if(!j||!j.ok)return;const left=Math.max(0,CONFIG.MAX_TEAMS-j.teams);
   $("spots").hidden=false;$("spotsN").textContent=left;
-  if(left===0){$("hTag").textContent="اكتمل العدد، التسجيل على قائمة الانتظار";}
+  if(left===0){$("hTag").textContent="Tournament full: registration goes on the waitlist";}
 }).catch(()=>{});
 
-/* اللاعبين */
-function plRow(i){
+function plRow(){
   const d=document.createElement("div");d.className="pl";
-  d.innerHTML=`<i></i><input aria-label="اسم اللاعب" maxlength="50" placeholder="اسم اللاعب"><input aria-label="رقم القميص" inputmode="numeric" maxlength="2" placeholder="رقم القميص"><button type="button" aria-label="حذف اللاعب">×</button>`;
+  d.innerHTML=`<i></i><input aria-label="Player name" maxlength="50" placeholder="Player name"><input aria-label="Shirt number" inputmode="numeric" maxlength="2" placeholder="Shirt no."><button type="button" aria-label="Remove player">×</button>`;
   return d;
 }
 function plRender(){
@@ -219,54 +228,52 @@ plRender();
 $("addPl").addEventListener("click",()=>{$("players").appendChild(plRow());plRender();$("players").lastElementChild.querySelector("input").focus()});
 $("players").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if($("players").children.length>CONFIG.MIN_PLAYERS){b.parentElement.remove();plRender()}});
 
-/* التسجيل */
 $("regForm").addEventListener("submit",async e=>{
   e.preventDefault();const m=$("regMsg"),b=$("regBtn");
   const team=$("team").value.trim(),captain=$("captain").value.trim(),phone=latin($("phone").value).replace(/\D/g,"");
-  if(team.length<3)return show(m,"err","اكتب اسم الفريق (3 حروف على الأقل).");
-  if(captain.length<3)return show(m,"err","اكتب اسم الكابتن.");
-  if(!/^01[0125]\d{8}$/.test(phone))return show(m,"err","اكتب رقم موبايل مصري صحيح، 11 رقم يبدأ بـ 01.");
+  if(team.length<3)return show(m,"err","Enter the team name (at least 3 characters).");
+  if(captain.length<3)return show(m,"err","Enter the captain's name.");
+  if(!/^01[0125]\d{8}$/.test(phone))return show(m,"err","Enter a valid Egyptian mobile number: 11 digits starting with 01.");
   const players=[],nums=new Set();
   for(const r of $("players").children){
     const [n,j]=r.querySelectorAll("input"),name=n.value.trim(),num=latin(j.value).replace(/\D/g,"");
     if(!name&&!num)continue;
-    if(name.length<3)return show(m,"err","اكتب اسم كل لاعب بالكامل.");
-    if(!num||+num<1||+num>99)return show(m,"err",`رقم قميص "${esc(name)}" لازم يكون من 1 إلى 99.`);
-    if(nums.has(num))return show(m,"err",`رقم القميص ${esc(num)} متكرر.`);
+    if(name.length<3)return show(m,"err","Enter each player's full name.");
+    if(!num||+num<1||+num>99)return show(m,"err",`Shirt number for "${esc(name)}" must be between 1 and 99.`);
+    if(nums.has(num))return show(m,"err",`Shirt number ${esc(num)} is used twice.`);
     nums.add(num);players.push({name,num});
   }
-  if(players.length<CONFIG.MIN_PLAYERS)return show(m,"err",`لازم تسجّل ${CONFIG.MIN_PLAYERS} لاعبين على الأقل.`);
-  if(!$("agree").checked)return show(m,"err","لازم توافق على الشروط الأول.");
-  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","التسجيل لسه مش مفعّل. حاول بعد شوية.");
-  b.disabled=true;show(m,"ok","جاري الإرسال...");
+  if(players.length<CONFIG.MIN_PLAYERS)return show(m,"err",`Register at least ${CONFIG.MIN_PLAYERS} players.`);
+  if(!$("agree").checked)return show(m,"err","Please agree to the rules first.");
+  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","Registration is not open yet. Please try again later.");
+  b.disabled=true;show(m,"ok","Sending...");
   try{
     const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"register",data:{team,captain,phone,players,website:$("site").value}})});
     const j=await r.json();
     if(j.ok){
-      const wl=j.status==="قائمة انتظار";
-      show(m,"ok",`<strong>${wl?"اكتمل العدد، فريقك على قائمة الانتظار.":"وصلنا تسجيل فريقك."}</strong><br>كود التسجيل:<br><span class="code">${esc(j.id)}</span><br>احتفظ بالكود وتابع بيه حالة الفريق من الأسفل.`);
+      const wl=j.status==="Waitlist";
+      show(m,"ok",`<strong>${wl?"The tournament is full. Your team is on the waitlist.":"Your team registration was received."}</strong><br>Registration code:<br><span class="code">${esc(j.id)}</span><br>Keep this code and use it below to track your team's status.`);
       $("regForm").reset();
-    }else show(m,"err",esc(j.error||"حصلت مشكلة، حاول تاني."));
-  }catch(x){show(m,"err","مقدرناش نبعت التسجيل. اتأكد من النت وحاول تاني.")}
+    }else show(m,"err",esc(j.error||"Something went wrong. Please try again."));
+  }catch(x){show(m,"err","We couldn't send your registration. Check your connection and try again.")}
   b.disabled=false;
 });
 
-/* المتابعة */
 $("trkForm").addEventListener("submit",async e=>{
   e.preventDefault();const m=$("tMsg"),res=$("tRes");res.className="result";
   const id=$("tCode").value.trim().toUpperCase(),p=latin($("tPhone").value).replace(/\D/g,"");
-  if(!/^KC-[A-Z0-9]{6}$/.test(id))return show(m,"err","كود التسجيل شكله KC-XXXXXX.");
-  if(p.length!==4)return show(m,"err","اكتب آخر 4 أرقام من الموبايل.");
-  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","المتابعة لسه مش مفعّلة.");
+  if(!/^KC-[A-Z0-9]{6}$/.test(id))return show(m,"err","The code looks like KC-XXXXXX.");
+  if(p.length!==4)return show(m,"err","Enter the last 4 digits of the mobile number.");
+  if(!CONFIG.APPS_SCRIPT_URL)return show(m,"err","Tracking is not available yet.");
   $("tBtn").disabled=true;m.className="msg";
   try{
     const r=await fetch(CONFIG.APPS_SCRIPT_URL+"?track="+encodeURIComponent(id)+"&p="+p);const j=await r.json();
-    if(!j.ok)show(m,"err",esc(j.error||"مفيش تسجيل بالبيانات دي."));
+    if(!j.ok)show(m,"err",esc(j.error||"No registration found with these details."));
     else{
-      const c=j.status==="مؤكد"?"st-ok":(j.status==="مرفوض"?"st-bad":"st-wait");
-      res.innerHTML=`<p class="st ${c}">${esc(j.status)}</p><div>فريق: <b>${esc(j.team)}</b></div>${j.note?`<p style="margin:8px 0 0">${esc(j.note)}</p>`:""}`;res.className="result show";
+      const c=j.status==="Confirmed"?"st-ok":(j.status==="Rejected"?"st-bad":"st-wait");
+      res.innerHTML=`<p class="st ${c}">${esc(j.status)}</p><div>Team: <b>${esc(j.team)}</b></div>${j.note?`<p style="margin:8px 0 0">${esc(j.note)}</p>`:""}`;res.className="result show";
     }
-  }catch(x){show(m,"err","مقدرناش نوصل للسيرفر. حاول تاني.")}
+  }catch(x){show(m,"err","We couldn't reach the server. Please try again.")}
   $("tBtn").disabled=false;
 });
 </script>
