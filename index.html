@@ -99,6 +99,8 @@ footer{background:var(--turf);color:#c3d0e4;padding-block:26px;font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:var(--accent)}
 .org{display:flex;flex-direction:column;gap:0}.org b{font:700 24px var(--disp);color:#fff}.org-role{font-size:14px;color:#9fb3d3}
+.wa{display:inline-flex;align-items:center;gap:8px;margin-top:10px;border:1.5px solid var(--accent);color:var(--accent);border-radius:99px;padding:5px 16px;text-decoration:none;font-weight:600;font-size:15px;align-self:flex-start}
+.wa:hover{background:var(--accent);color:var(--on-accent)}
 .foot-r{display:flex;flex-direction:column;gap:2px;text-align:end}
 @media (max-width:640px){
   .row2{grid-template-columns:1fr}
@@ -175,7 +177,8 @@ footer a{color:var(--accent)}
 </main>
 
 <footer><div class="wrap">
-  <div class="org"><span class="org-role" id="orgRole">Tournament organizer</span><b id="orgName">Mohamed Kamal</b><a id="orgPhone" href="tel:01146204668" dir="ltr">01146204668</a></div>
+  <div class="org"><span class="org-role" id="orgRole">Tournament organizer</span><b id="orgName">Mohamed Kamal</b><a id="orgPhone" href="tel:01146204668" dir="ltr">01146204668</a>
+    <a class="wa" id="orgWa" href="https://wa.me/201146204668" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.900 11.900 0 0 0 4.600 4c1.700.7 2.400.800 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.2-.2-.5-.3z"/></svg>Chat with the organizer</a></div>
   <div class="foot-r"><span id="fName">Micro Cup 2026</span><span id="fContact"></span></div>
 </div></footer>
 
@@ -218,7 +221,7 @@ function show(el,k,h){el.className="msg show "+k;el.innerHTML=h}
   $("facts").innerHTML=f.map(x=>`<div class="fact"><span>${x[0]}</span><b>${esc(x[1]||"To be announced")}</b></div>`).join("");
   if(CONFIG.RULES.length){$("rulesSec").hidden=false;$("rules").innerHTML=CONFIG.RULES.map(r=>`<li>${esc(r)}</li>`).join("")}
   $("limits").textContent=`${CONFIG.MIN_PLAYERS} to ${CONFIG.MAX_PLAYERS} players`;
-  if(CONFIG.ORGANIZER){$("orgRole").textContent=CONFIG.ORGANIZER.ROLE;$("orgName").textContent=CONFIG.ORGANIZER.NAME;$("orgPhone").textContent=CONFIG.ORGANIZER.PHONE;$("orgPhone").href="tel:"+CONFIG.ORGANIZER.PHONE.replace(/\s/g,"")}
+  if(CONFIG.ORGANIZER){$("orgRole").textContent=CONFIG.ORGANIZER.ROLE;$("orgName").textContent=CONFIG.ORGANIZER.NAME;$("orgPhone").textContent=CONFIG.ORGANIZER.PHONE;$("orgPhone").href="tel:"+CONFIG.ORGANIZER.PHONE.replace(/\s/g,"");const d=CONFIG.ORGANIZER.PHONE.replace(/\D/g,"").replace(/^0/,"20");$("orgWa").href="https://wa.me/"+d}
   if(CONFIG.WHATSAPP)$("fContact").innerHTML=`Questions? <a href="https://wa.me/${esc(CONFIG.WHATSAPP)}" target="_blank" rel="noopener">WhatsApp us</a>`;
 })();
 
